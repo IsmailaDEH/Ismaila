@@ -15,37 +15,37 @@ exacte d'Ising 4×4 sur 65 536 états, reproductibilité des graines, rejet des 
 ## Synthèse
 
 - **30 moteurs**, **79/79 contrôles réussis** avec les paramètres par défaut.
-- Suite de tests automatisés : `(pytest non exécuté : list index out of range)`.
+- Suite de tests automatisés : `265 passed in 57.16s`.
 
 | Moteur | Titre | Contrôles | Statut | Durée |
 |---|---|---|---|---|
 | `crystal-lattice` | Réseaux cristallins et diffraction X | 3/3 | ✔ | 0.01 s |
-| `double-pendulum` | Pendule double (chaos) | 1/1 | ✔ | 0.89 s |
-| `electrostatics` | Électrostatique : charges et condensateur | 3/3 | ✔ | 0.01 s |
-| `heat-equation` | Équation de la chaleur / diffusion | 2/2 | ✔ | 0.23 s |
+| `double-pendulum` | Pendule double (chaos) | 1/1 | ✔ | 1.00 s |
+| `electrostatics` | Électrostatique : charges et condensateur | 3/3 | ✔ | 0.02 s |
+| `heat-equation` | Équation de la chaleur / diffusion | 2/2 | ✔ | 0.22 s |
 | `interference-diffraction` | Interférences et diffraction | 1/1 | ✔ | 0.02 s |
 | `magnetostatics` | Magnétostatique : spire et solénoïde (Biot–Savart) | 1/1 | ✔ | 0.01 s |
-| `n-body` | Problème à N corps (gravitation) | 4/4 | ✔ | 0.07 s |
-| `orbital-mechanics` | Mécanique orbitale (problème de Kepler) | 4/4 | ✔ | 0.12 s |
+| `n-body` | Problème à N corps (gravitation) | 4/4 | ✔ | 0.06 s |
+| `orbital-mechanics` | Mécanique orbitale (problème de Kepler) | 4/4 | ✔ | 0.11 s |
 | `pendulum` | Pendule simple (non linéaire) | 2/2 | ✔ | 0.03 s |
-| `wave-equation` | Équation d'onde 1D (corde vibrante) | 2/2 | ✔ | 0.05 s |
+| `wave-equation` | Équation d'onde 1D (corde vibrante) | 2/2 | ✔ | 0.04 s |
 | `heat-transfer` | Transferts thermiques : paroi multicouche et refroidissement | 2/2 | ✔ | 0.00 s |
 | `neutron-diffusion` | Diffusion neutronique à un groupe (modèle pédagogique) | 2/2 | ✔ | 0.01 s |
 | `pid-control` | Asservissement PID | 2/2 | ✔ | 0.04 s |
-| `radioactive-decay` | Décroissance radioactive et chaînes de filiation | 4/4 | ✔ | 0.32 s |
+| `radioactive-decay` | Décroissance radioactive et chaînes de filiation | 4/4 | ✔ | 0.31 s |
 | `rlc-circuit` | Circuits RC, RL et RLC série | 3/3 | ✔ | 0.31 s |
 | `signal-fourier` | Traitement du signal et transformée de Fourier | 3/3 | ✔ | 0.01 s |
 | `bell-states` | Intrication : états de Bell et matrice densité | 6/6 | ✔ | 0.01 s |
 | `decoherence-lindblad` | Décohérence d'un qubit (équation de Lindblad) | 5/5 | ✔ | 0.01 s |
-| `harmonic-oscillator` | Oscillateur harmonique quantique | 4/4 | ✔ | 0.15 s |
+| `harmonic-oscillator` | Oscillateur harmonique quantique | 4/4 | ✔ | 0.14 s |
 | `hydrogen-orbital` | Orbitales de l'atome d'hydrogène | 3/3 | ✔ | 0.02 s |
 | `quantum-circuit` | Circuits et algorithmes quantiques | 3/3 | ✔ | 0.00 s |
 | `qubit-bloch` | Qubit et sphère de Bloch : oscillations de Rabi | 3/3 | ✔ | 0.01 s |
-| `schrodinger-1d` | Équation de Schrödinger stationnaire 1D | 4/4 | ✔ | 0.02 s |
-| `tdse-wavepacket` | Paquet d'ondes : Schrödinger dépendant du temps | 3/3 | ✔ | 0.27 s |
-| `tunneling` | Effet tunnel : barrières simple et double | 2/2 | ✔ | 0.07 s |
+| `schrodinger-1d` | Équation de Schrödinger stationnaire 1D | 4/4 | ✔ | 0.01 s |
+| `tdse-wavepacket` | Paquet d'ondes : Schrödinger dépendant du temps | 3/3 | ✔ | 0.28 s |
+| `tunneling` | Effet tunnel : barrières simple et double | 2/2 | ✔ | 0.08 s |
 | `ising-1d` | Modèle d'Ising 1D (Metropolis + solution exacte) | 1/1 | ✔ | 0.82 s |
-| `ising-2d` | Modèle d'Ising 2D (Metropolis) | 1/1 | ✔ | 0.27 s |
+| `ising-2d` | Modèle d'Ising 2D (Metropolis) | 1/1 | ✔ | 0.26 s |
 | `kinetic-monte-carlo` | Monte-Carlo cinétique (BKL / Gillespie) | 1/1 | ✔ | 0.04 s |
 | `random-walk-diffusion` | Marche aléatoire et diffusion | 4/4 | ✔ | 0.10 s |
 | `spin-configuration-3d` | Configuration de spins 3D (Ising cubique) | 0/0 | — | 0.12 s |

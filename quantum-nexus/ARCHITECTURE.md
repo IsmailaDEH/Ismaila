@@ -126,3 +126,8 @@ du répertoire de travail ; délai mural ; sortie tronquée. Voir `docs/SECURITY
 Tables : `projects, tasks, notes, files, file_versions, simulation_runs, executions, notebooks,
 papers, annotations, reports, report_versions, settings`. Les résultats de simulation sont stockés
 en JSON (colonne `result`) avec paramètres, graine et version du moteur → reproductibilité.
+
+### Champs optionnels ajoutés par les moteurs
+Animations : `pivot`, `chain`, `trail`, `bounds`, `fixed`, `names`, `y_range` ; graphiques : `equal_axes`.
+Le frontend les utilise s'ils sont présents et les ignore sinon. Les réponses HTTP volumineuses sont
+compressées (gzip).

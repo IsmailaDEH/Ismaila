@@ -45,7 +45,7 @@ test("1. créer un projet scientifique", async ({ page }) => {
   await page.getByRole("button", { name: /nouveau projet|new project/i }).first().click();
   await page.getByLabel(/nom|name/i).first().fill("Transition de phase Ising");
   await page.getByRole("button", { name: /^(créer|create)$/i }).click();
-  await expect(page.getByText("Transition de phase Ising").first()).toBeVisible();
+  await expect(page.locator("main").getByText("Transition de phase Ising").first()).toBeVisible();
   const ps = await (await fetch(`${server.url}/api/projects`)).json();
   projectId = ps.find((p: any) => p.name === "Transition de phase Ising").id;
   expect(projectId).toBeGreaterThan(0);
@@ -89,8 +89,11 @@ test("5. exécuter du Python dans le bac à sable", async ({ page }) => {
   await page.evaluate((id) => localStorage.setItem("qn.project", String(id)), projectId);
   await page.reload();
   await page.getByRole("button", { name: /^(exécuter|run)/i }).first().click();
-  await expect(page.getByText(/Intégrale de sin/)).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Figures/ })).toBeVisible();
+  await expect(page.locator("main img").first()).toBeVisible(); // figure matplotlib produite
   await shot(page, "05-ide");
+  await page.getByRole("tab", { name: /^Console/ }).click();
+  await expect(page.getByText(/Intégrale de sin/)).toBeVisible();
 });
 
 test("6–7. sauvegarde puis redémarrage sans perte", async ({ page }) => {
@@ -107,7 +110,7 @@ test("6–7. sauvegarde puis redémarrage sans perte", async ({ page }) => {
   const runs = await (await fetch(`${server.url}/api/runs?project_id=${projectId}`)).json();
   expect(runs.some((x: any) => x.id === saved.run_id && x.seed === 7)).toBeTruthy();
   await open(page, `/projects/${projectId}`);
-  await expect(page.getByText("Transition de phase Ising").first()).toBeVisible();
+  await expect(page.locator("main").getByText("Transition de phase Ising").first()).toBeVisible();
 });
 
 test("8. générer un rapport scientifique", async ({ page }) => {

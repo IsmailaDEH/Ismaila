@@ -2,8 +2,9 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const BACKEND = resolve(__dirname, "../../../backend");
+const BACKEND = resolve(fileURLToPath(new URL(".", import.meta.url)), "../../../backend");
 
 export interface Server {
   url: string;

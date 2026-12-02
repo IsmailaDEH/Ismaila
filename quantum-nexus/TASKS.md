@@ -21,11 +21,12 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 
 ## Phase 3 : interface
 - ✅ Socle : thèmes sombre/clair, FR/EN, navigation latérale (Alt+1…8), panneaux redimensionnables, primitives accessibles
-- 🟡 Pages (voir PROGRESS.md pour l'état exact après intégration)
+- ✅ 9 pages : tableau de bord, projets (tâches, calendrier, notes, comparaison, versions, sauvegarde), simulations (temps réel, validation, théorie, export), labo 3D, IDE (Monaco, console, figures, historique, versions, exemples) & notebooks, assistant, recherche (recherche, bibliothèque, lecteur, comparaison), rapports (aperçu en direct, directives, versions, export), réglages
 
 ## Phase 4 : bout en bout
-- ⏳ Spécifications Playwright des critères de réussite
-- ⏳ Captures d'écran réelles, manuel utilisateur, README, présentation portfolio
+- ✅ Spécifications Playwright des critères de réussite (8/8)
+- ✅ Captures d'écran réelles, manuel utilisateur, README, présentation portfolio
+- ⏳ Tester sur une machine avec Internet : recherche réelle, Docker, PDF LaTeX, Ollama
 
 ## Prochaines tâches (après 0.1)
 - ⏳ Ising : algorithme de Wolff + analyse de taille finie automatisée
