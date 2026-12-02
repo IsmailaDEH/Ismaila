@@ -121,11 +121,11 @@ export function TasksTab({ project, onChange }: { project: Project; onChange: ()
   return (
     <div className="space-y-4">
       <form onSubmit={add} className="flex flex-wrap gap-2 items-end">
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={s.taskTitle} className="flex-1 min-w-56" aria-label={s.taskTitle} data-testid="task-title" />
-        <Select value={kind} onChange={(e) => setKind(e.target.value as Task["kind"])} className="w-36" aria-label={s.kind}>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={s.taskTitle} className="flex-1! min-w-56 w-auto!" aria-label={s.taskTitle} data-testid="task-title" />
+        <Select value={kind} onChange={(e) => setKind(e.target.value as Task["kind"])} className="w-36!" aria-label={s.kind}>
           {KINDS.map((k) => <option key={k} value={k}>{s[k]}</option>)}
         </Select>
-        <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="w-40" aria-label={s.due} />
+        <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="w-40!" aria-label={s.due} />
         <Button type="submit" variant="primary" icon={<Plus className="size-4" />} disabled={!title.trim()}>{s.addTask}</Button>
       </form>
       <div className="grid gap-3 md:grid-cols-3">
@@ -174,7 +174,7 @@ export function TasksTab({ project, onChange }: { project: Project; onChange: ()
                         aria-label="status"
                         value={t.status}
                         onChange={(e) => patch(t, { status: e.target.value as Task["status"] })}
-                        className="ml-auto h-6 w-24 text-[10.5px] px-1.5 md:hidden"
+                        className="ml-auto h-6 w-24! text-[10.5px] px-1.5 md:hidden"
                       >
                         {STATUS.map((x) => <option key={x} value={x}>{s[x]}</option>)}
                       </Select>

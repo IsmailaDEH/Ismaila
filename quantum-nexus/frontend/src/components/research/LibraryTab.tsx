@@ -91,12 +91,12 @@ export function LibraryTab({ papers, reload, onRead }: { papers: Paper[]; reload
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <Input aria-label={s.filter} className="flex-1 min-w-[220px]" placeholder={s.filter} value={filter} onChange={(e) => setFilter(e.target.value)} />
-        <Select aria-label={s.status} className="w-40" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <div className="w-40"><Select aria-label={s.status} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{s.all}</option>
           <option value="unread">{s.unread}</option>
           <option value="reading">{s.reading}</option>
           <option value="read">{s.read}</option>
-        </Select>
+        </Select></div>
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" data-testid="pdf-input" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         <Button icon={<FileUp className="size-4" />} loading={uploading} onClick={() => fileRef.current?.click()}>
           {s.upload}

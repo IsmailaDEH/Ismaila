@@ -206,7 +206,7 @@ export function AnimationPlayer({ anim }: { anim: Anim }) {
         <span className="w-28 text-right font-mono text-[11px] text-muted tabular-nums">
           t = {typeof t === "number" ? t.toPrecision(4) : "—"} {unit}
         </span>
-        <Select aria-label="speed" className="h-7 w-20 text-xs" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+        <Select aria-label="speed" className="h-7 w-20! text-xs" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
           {[0.25, 0.5, 1, 2, 4].map((s) => (
             <option key={s} value={s}>
               ×{s}

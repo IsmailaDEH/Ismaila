@@ -68,7 +68,11 @@ export function PlotlyChart({ spec, height = 320, className }: { spec: PlotSpec;
       plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: "Inter Variable, system-ui, sans-serif", color: fg },
       margin: { l: 56, r: 16, t: 40, b: 48 },
-      xaxis: axis(spec.x_label, spec.log_x),
+      xaxis: {
+        ...axis(spec.x_label, spec.log_x),
+        // abscisses textuelles (ex. « 00 », « 11 ») : axe catégoriel, sinon Plotly les lit comme des nombres
+        ...(!spec.log_x && typeof spec.traces[0]?.x?.[0] === "string" ? { type: "category" } : {}),
+      },
       yaxis: axis(spec.y_label, spec.log_y),
       legend: { orientation: "h", y: -0.22, font: { size: 11, color: muted } },
       hovermode: "closest",
@@ -82,7 +86,11 @@ export function PlotlyChart({ spec, height = 320, className }: { spec: PlotSpec;
       toImageButtonOptions: { format: "png", filename: `${spec.id}`, scale: 2 },
     };
     Plotly.react(node, plotTraces(spec), layout, config);
-    const ro = new ResizeObserver(() => Plotly.Plots.resize(node));
+    const ro = new ResizeObserver(() => {
+      // le nœud peut être masqué/démonté entre deux observations : on ignore alors le redimensionnement
+      if (!node.isConnected || !node.offsetParent) return;
+      Promise.resolve(Plotly.Plots.resize(node)).catch(() => undefined);
+    });
     ro.observe(node);
     return () => ro.disconnect();
   }, [spec, theme, height, L]);

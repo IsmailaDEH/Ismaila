@@ -58,7 +58,7 @@ export function AssistantDrawer({
     <aside
       role="dialog"
       aria-label={s.title}
-      className="fixed right-0 top-0 bottom-0 z-40 w-full max-w-[520px] bg-panel border-l border-line shadow-2xl flex flex-col qn-fade-in"
+      className="fixed right-0 top-0 bottom-0 z-[55] w-full max-w-[520px] bg-panel border-l border-line shadow-2xl flex flex-col qn-fade-in"
     >
       <header className="h-12 flex items-center gap-2 px-4 border-b border-line">
         <Bot className="size-4 text-accent" />

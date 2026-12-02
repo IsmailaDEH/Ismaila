@@ -87,7 +87,7 @@ function ProjectList() {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-semibold">{s.title}</h2>
         <div className="ml-auto flex gap-2">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.filter} className="w-56" aria-label={s.filter} />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.filter} className="w-56!" aria-label={s.filter} />
           <Button icon={<Upload className="size-4" />} onClick={() => imp.current?.click()}>{s.import}</Button>
           <input
             ref={imp}
@@ -111,7 +111,7 @@ function ProjectList() {
       </div>
       {projects.length === 0 ? (
         <div className="qn-panel">
-          <Empty icon={<FolderKanban className="size-8" />} title={s.none} action={<Button variant="primary" onClick={() => setOpen(true)}>{s.new}</Button>}>{s.noneHint}</Empty>
+          <Empty icon={<FolderKanban className="size-8" />} title={s.none}>{s.noneHint}</Empty>
         </div>
       ) : (
         <div className="rounded-xl border border-line overflow-hidden divide-y divide-line bg-panel">

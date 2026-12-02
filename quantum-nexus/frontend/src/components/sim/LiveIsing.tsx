@@ -122,7 +122,7 @@ export function LiveIsing({ baseParams, seed }: { baseParams: Record<string, any
           <SpinCanvas ref={canvas} label="live Ising lattice" />
           {!running && !stat && <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-muted">{s.idle}</div>}
           {running && (
-            <span className="absolute top-2 left-2">
+            <span className="absolute top-2 left-2 rounded-md bg-panel/90">
               <Badge tone="err">● {s.live}</Badge>
             </span>
           )}

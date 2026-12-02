@@ -172,9 +172,9 @@ export default function DashboardPage() {
                 <li key={t.id}>
                   <Link to={`/projects/${t.project_id}?tab=tasks`} className="flex items-center gap-3 px-4 py-2 hover:bg-sunken">
                     <span className={`font-mono text-[11px] tabular-nums ${t.overdue ? "text-err" : "text-muted"}`}>{t.due_date}</span>
-                    <span className="text-xs flex-1 truncate">{t.title}</span>
+                    <span className="text-xs flex-1 min-w-0 truncate">{t.title}</span>
                     {t.overdue && <Badge tone="err">{s.overdue}</Badge>}
-                    <span className="text-[11px] text-faint truncate max-w-28">{t.project_name}</span>
+                    <span className="hidden 2xl:inline text-[11px] text-faint truncate max-w-28">{t.project_name}</span>
                   </Link>
                 </li>
               ))}

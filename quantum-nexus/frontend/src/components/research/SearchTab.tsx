@@ -89,11 +89,11 @@ export function SearchTab({ onAdded }: { onAdded: () => void }) {
         }}
       >
         <Input aria-label={s.search} className="flex-1 min-w-[240px]" value={q} placeholder={s.placeholder} onChange={(e) => setQ(e.target.value)} />
-        <Select aria-label={s.source} className="w-40" value={source} onChange={(e) => setSource(e.target.value)}>
+        <div className="w-40"><Select aria-label={s.source} value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="arxiv">arXiv</option>
           <option value="crossref">Crossref</option>
           <option value="openalex">OpenAlex</option>
-        </Select>
+        </Select></div>
         <Button type="submit" variant="primary" icon={<Search className="size-4" />} loading={busy}>
           {s.search}
         </Button>

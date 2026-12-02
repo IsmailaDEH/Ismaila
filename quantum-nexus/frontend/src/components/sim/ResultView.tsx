@@ -52,12 +52,18 @@ export function ValidationBadge({ result }: { result: SimResult }) {
   const s = useStrings(S);
   const n = result.validation.length;
   const ok = result.validation.filter((c) => c.passed).length;
-  if (!n) return <Badge tone="neutral">—</Badge>;
+  const passed = result.all_checks_passed;
   return (
-    <Badge tone={ok === n ? "ok" : "err"}>
-      {ok === n ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
-      {ok}/{n} {s.passed}
-    </Badge>
+    <span data-testid="validation-status" data-passed={String(passed === true)}>
+      {!n ? (
+        <Badge tone="neutral">—</Badge>
+      ) : (
+        <Badge tone={ok === n ? "ok" : "err"}>
+          {ok === n ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
+          {ok}/{n} {s.passed}
+        </Badge>
+      )}
+    </span>
   );
 }
 
@@ -117,9 +123,9 @@ export function ScalarGrid({ result }: { result: SimResult }) {
   const { L } = useI18n();
   const entries = Object.entries(result.scalars).filter(([, v]) => v.value != null);
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-px bg-line rounded-lg overflow-hidden border border-line" data-testid="scalars">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-px bg-panel rounded-lg overflow-hidden border border-line" data-testid="scalars">
       {entries.map(([k, v]) => (
-        <div key={k} className="bg-panel px-3 py-2.5 min-w-0">
+        <div key={k} className="bg-panel px-3 py-2.5 min-w-0 shadow-[0_0_0_1px_var(--border)]" data-testid={`scalar-${k}`} data-value={String(v.value)}>
           <div className="text-[11px] text-muted truncate" title={L(v.label)}>
             {L(v.label)}
           </div>

@@ -149,7 +149,7 @@ export function ReaderTab({ papers, paperId, setPaperId, reload }: { papers: Pap
                   <>
                     <div className="flex flex-col gap-2 rounded-lg border border-line p-3 bg-sunken/50">
                       <div className="flex gap-2">
-                        <Input aria-label={s.page} type="number" min={1} className="w-20" placeholder={s.page} value={form.page} onChange={(e) => setForm({ ...form, page: e.target.value })} />
+                        <div className="w-20"><Input aria-label={s.page} type="number" min={1} placeholder={s.page} value={form.page} onChange={(e) => setForm({ ...form, page: e.target.value })} /></div>
                         <div className="flex items-center gap-1" role="radiogroup" aria-label={s.color}>
                           {Object.entries(COLORS).map(([k, c]) => (
                             <button

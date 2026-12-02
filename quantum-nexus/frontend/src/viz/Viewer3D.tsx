@@ -66,11 +66,13 @@ function buildPoints(group: THREE.Group, d: Data): Legend {
     mesh.setMatrixAt(i, m);
     const v = vals ? vals[i] : 0;
     let c: RGB;
+    if (cmap === "species") {
+      col.set(SPECIES[Math.abs(Math.round(v)) % SPECIES.length]);
+      mesh.setColorAt(i, col);
+      continue;
+    }
     if (cmap === "diverging" || cmap === "spins") c = v > 0 ? DIVERGING[0] : DIVERGING[2];
-    else if (cmap === "species") {
-      const h = new THREE.Color(SPECIES[Math.abs(Math.round(v)) % SPECIES.length]);
-      c = [h.r, h.g, h.b];
-    } else if (cmap === "uniform") c = DIVERGING[0];
+    else if (cmap === "uniform") c = DIVERGING[0];
     else c = lerpStops(PLASMA, (v - lo) / (hi - lo));
     col.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
     mesh.setColorAt(i, col);
@@ -299,7 +301,7 @@ export function Viewer3D({ kind, data, height = 420, className, fill }: { kind: 
     const box = new THREE.Box3().setFromObject(group);
     const center = box.getCenter(new THREE.Vector3());
     const r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
-    const home = kind === "bloch" ? new THREE.Vector3(2.2, 1.6, 2.6) : center.clone().add(new THREE.Vector3(r * 1.5, r * 1.1, r * 1.9));
+    const home = kind === "bloch" ? new THREE.Vector3(2.6, 1.9, 3.1) : center.clone().add(new THREE.Vector3(r * 1.05, r * 0.8, r * 1.35));
     camera.position.copy(home);
     camera.near = r / 1000;
     camera.far = r * 100;

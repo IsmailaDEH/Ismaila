@@ -98,7 +98,7 @@ export default function IDEPage() {
         const fs = await api.get<ProjectFile[]>(`/projects/${projectId}/files`);
         setFiles(fs);
         const want = selectId ?? (params.get("file") ? Number(params.get("file")) : activeRef.current?.id);
-        const f = fs.find((x) => x.id === want) ?? fs.find((x) => x.path.endsWith(".py")) ?? fs[0] ?? null;
+        const f = fs.find((x) => x.id === want) ?? fs.find((x) => x.path === "main.py") ?? fs.find((x) => x.path.endsWith(".py")) ?? fs[0] ?? null;
         setActive(f);
         setCode(f?.content ?? "");
         setSaveState("saved");

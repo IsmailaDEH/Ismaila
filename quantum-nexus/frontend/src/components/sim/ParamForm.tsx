@@ -55,7 +55,7 @@ function ParamRow({ p, value, onChange }: { p: ParamSpec; value: any; onChange: 
         {hasRange && (
           <input
             type="range"
-            aria-label={`${L(p.label)} slider`}
+            aria-label={`↔ ${L(p.label)}`}
             className="flex-1 min-w-0"
             min={p.log ? 0 : p.min!}
             max={p.log ? 1000 : p.max!}
@@ -67,6 +67,7 @@ function ParamRow({ p, value, onChange }: { p: ParamSpec; value: any; onChange: 
             }}
           />
         )}
+        <div className={hasRange ? "w-24 shrink-0" : "w-full"}>
         <Input
           id={id}
           type="text"
@@ -78,8 +79,9 @@ function ParamRow({ p, value, onChange }: { p: ParamSpec; value: any; onChange: 
             onChange(v);
           }}
           aria-invalid={!!err}
-          className={`h-8 text-xs font-mono tabular-nums ${hasRange ? "w-24" : ""} ${err ? "border-err" : ""}`}
+          className={`h-8 text-xs font-mono tabular-nums ${err ? "border-err" : ""}`}
         />
+        </div>
       </div>
       {err && <p className="text-[11px] text-err mt-0.5">{err}</p>}
     </div>

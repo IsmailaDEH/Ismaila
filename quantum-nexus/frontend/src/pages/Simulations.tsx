@@ -40,7 +40,7 @@ const S = {
     search: "Rechercher un modèle, une méthode…",
     models: "modèles",
     params: "Paramètres",
-    run: "Lancer",
+    run: "Exécuter",
     save: "Enregistrer dans le projet",
     saveName: "Nom de l'expérience (optionnel)",
     noProject: "Aucun projet courant : le résultat sera enregistré hors projet.",
@@ -141,7 +141,7 @@ function Catalogue() {
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="size-4 absolute left-2.5 top-2.5 text-faint" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.search} className="pl-8 w-72" aria-label={s.search} />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.search} className="pl-8 w-72!" aria-label={s.search} />
           </div>
           <Tabs
             value={domain}
@@ -484,7 +484,7 @@ function Workbench() {
 
   const right = (
     <div className="h-full flex flex-col min-w-0">
-      <div className="flex flex-wrap items-center gap-2 px-4 h-12 border-b border-line shrink-0">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 min-h-12 border-b border-line shrink-0">
         <Tabs value={tab} onChange={setTab} tabs={tabs} />
         <div className="ml-auto flex items-center gap-2">
           {result && <ValidationBadge result={result} />}
@@ -507,7 +507,7 @@ function Workbench() {
               <ResultView result={result} />
             </div>
           ) : (
-            <Empty icon={<Atom className="size-8" />} title={s.empty} action={<Button variant="primary" onClick={run} loading={running} icon={<Play className="size-4" />}>{s.run}</Button>}>
+            <Empty icon={<Atom className="size-8" />} title={s.empty}>
               {s.emptyHint}
             </Empty>
           ))}

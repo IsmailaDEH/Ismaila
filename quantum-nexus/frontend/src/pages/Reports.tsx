@@ -255,18 +255,18 @@ function ReportEditor() {
         <IconButton label={s.back} onClick={() => nav("/reports")}>
           <ArrowLeft className="size-4" />
         </IconButton>
-        <Input aria-label={s.title} className="h-8 w-72 font-semibold bg-transparent border-transparent hover:border-line" value={rep.title} onChange={(e) => upd({ title: e.target.value })} />
-        <Input aria-label={s.author} className="h-8 w-44 text-xs bg-transparent border-transparent hover:border-line" placeholder={s.author} value={rep.author} onChange={(e) => upd({ author: e.target.value })} />
-        <Select aria-label={s.language} className="h-8 w-20 text-xs" value={rep.language} onChange={(e) => upd({ language: e.target.value as Report["language"] })}>
+        <div className="w-72"><Input aria-label={s.title} className="h-8 font-semibold bg-transparent border-transparent hover:border-line" value={rep.title} onChange={(e) => upd({ title: e.target.value })} /></div>
+        <div className="w-44"><Input aria-label={s.author} className="h-8 text-xs bg-transparent border-transparent hover:border-line" placeholder={s.author} value={rep.author} onChange={(e) => upd({ author: e.target.value })} /></div>
+        <div className="w-20"><Select aria-label={s.language} className="h-8 text-xs" value={rep.language} onChange={(e) => upd({ language: e.target.value as Report["language"] })}>
           <option value="fr">FR</option>
           <option value="en">EN</option>
-        </Select>
-        <Select aria-label={s.project} className="h-8 w-40 text-xs" value={rep.project_id ?? ""} onChange={(e) => upd({ project_id: e.target.value ? Number(e.target.value) : null })}>
+        </Select></div>
+        <div className="w-44"><Select aria-label={s.project} className="h-8 text-xs" value={rep.project_id ?? ""} onChange={(e) => upd({ project_id: e.target.value ? Number(e.target.value) : null })}>
           <option value="">{s.project} : {s.none}</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
-        </Select>
+        </Select></div>
         {state === "saved" ? (
           <span className="inline-flex items-center gap-1 text-[11px] text-faint"><CircleCheck className="size-3.5 text-ok" />{s.saved}</span>
         ) : (
