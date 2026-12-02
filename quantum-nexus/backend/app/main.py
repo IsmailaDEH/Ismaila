@@ -6,6 +6,7 @@ from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -33,6 +34,10 @@ app = FastAPI(title="QUANTUM NEXUS API", version=VERSION, lifespan=lifespan,
 # Le frontend de développement (Vite :5173) appelle l'API locale. Aucune origine distante autorisée.
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"], expose_headers=["X-Report-Warnings", "Content-Disposition"])
+
+
+# Les résultats (animations, champs) peuvent dépasser 1 Mo de JSON : compression ×3–5
+app.add_middleware(GZipMiddleware, minimum_size=2048, compresslevel=5)
 
 
 @app.middleware("http")

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Bot, Download, History, Image as ImageIcon, RotateCcw, ShieldCheck, ShieldAlert, Terminal, X, ZoomIn } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
-import { useStrings } from "../../i18n";
+import { useI18n, useStrings } from "../../i18n";
 import type { ExecResult } from "../../lib/types";
 import { Badge, Button, Empty, Spinner, Tabs } from "../ui";
 
@@ -16,9 +16,7 @@ const S = {
     netIso: "réseau isolé", netNo: "réseau non isolé (hook d'audit seul)", limits: "limites",
     noFig: "Aucune figure : appelez plt.show() ou laissez des figures ouvertes.", noHist: "Aucune exécution enregistrée.",
     load: "Charger ce code", noVer: "Pas encore de version archivée (les versions sont créées à l'enregistrement Ctrl+S ou toutes les 2 min).",
-    restore: "Restaurer", running: "Exécution dans le bac à sable…", download: "Télécharger", status: {
-      ok: "succès", error: "erreur", timeout: "délai dépassé", memory: "mémoire", killed: "interrompu",
-    } as Record<string, string>, noOut: "(aucune sortie)",
+    restore: "Restaurer", running: "Exécution dans le bac à sable…", download: "Télécharger", noOut: "(aucune sortie)",
   },
   en: {
     console: "Console", figures: "Figures", history: "History", versions: "Versions",
@@ -26,11 +24,18 @@ const S = {
     netIso: "network isolated", netNo: "network not isolated (audit hook only)", limits: "limits",
     noFig: "No figures: call plt.show() or leave figures open.", noHist: "No recorded executions.",
     load: "Load this code", noVer: "No archived version yet (versions are created on Ctrl+S or every 2 min).",
-    restore: "Restore", running: "Running in the sandbox…", download: "Download", status: {
-      ok: "success", error: "error", timeout: "timeout", memory: "memory", killed: "killed",
-    } as Record<string, string>, noOut: "(no output)",
+    restore: "Restore", running: "Running in the sandbox…", download: "Download", noOut: "(no output)",
   },
 };
+
+const STATUS: Record<"fr" | "en", Record<string, string>> = {
+  fr: { ok: "succès", error: "erreur", timeout: "délai dépassé", memory: "mémoire", killed: "interrompu" },
+  en: { ok: "success", error: "error", timeout: "timeout", memory: "memory", killed: "killed" },
+};
+function useStatus() {
+  const { lang } = useI18n();
+  return (st: string) => STATUS[lang][st] ?? st;
+}
 
 export interface ExecRecord {
   id: number;
@@ -50,6 +55,7 @@ export function statusTone(st: string): "ok" | "err" | "warn" {
 
 export function ConsoleView({ result, running, onExplain }: { result: ExecResult | null; running: boolean; onExplain?: () => void }) {
   const s = useStrings(S);
+  const st = useStatus();
   if (running)
     return (
       <div className="flex items-center gap-2 p-4 text-sm text-muted">
@@ -60,7 +66,7 @@ export function ConsoleView({ result, running, onExplain }: { result: ExecResult
   return (
     <div className="p-3 font-mono text-[12.5px] leading-relaxed" data-testid="console">
       <div className="flex flex-wrap items-center gap-2 mb-2 font-sans">
-        <Badge tone={statusTone(result.status)}>{s.status[result.status] ?? result.status}</Badge>
+        <Badge tone={statusTone(result.status)}>{st(result.status)}</Badge>
         <span className="text-[11px] text-faint">{result.duration_s.toFixed(2)} s</span>
         <span className="text-[11px] text-faint">
           {s.limits} : {result.limits.timeout_s} s · {result.limits.memory_mb} Mo
@@ -117,6 +123,7 @@ export function FigureGallery({ urls }: { urls: string[] }) {
 
 export function HistoryList({ projectId, refreshKey, onLoad }: { projectId: number | null; refreshKey: number; onLoad: (e: ExecRecord) => void }) {
   const s = useStrings(S);
+  const st = useStatus();
   const [items, setItems] = useState<ExecRecord[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
@@ -132,7 +139,7 @@ export function HistoryList({ projectId, refreshKey, onLoad }: { projectId: numb
             <button className="font-mono text-accent hover:underline" onClick={() => setOpen(open === e.id ? null : e.id)}>
               #{e.id}
             </button>
-            <Badge tone={statusTone(e.status)}>{s.status[e.status] ?? e.status}</Badge>
+            <Badge tone={statusTone(e.status)}>{st(e.status)}</Badge>
             <span className="text-faint">{new Date(e.created_at).toLocaleString()}</span>
             <span className="text-faint">{e.duration_s.toFixed(2)} s</span>
             {e.figures.length > 0 && <span className="text-faint">· {e.figures.length} fig.</span>}
