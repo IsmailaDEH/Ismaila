@@ -1,0 +1,29 @@
+# Lancement : docker compose up --build   →   http://127.0.0.1:8000
+services:
+  quantum-nexus:
+    build: .
+    image: quantum-nexus:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"     # exposé uniquement en local
+    volumes:
+      - qn-data:/data
+    env_file:
+      - path: ./backend/qn.env
+        required: false           # clés optionnelles (assistant IA) — fichier non versionné
+    environment:
+      QN_LLM_PROVIDER: ${QN_LLM_PROVIDER:-none}
+      QN_OLLAMA_URL: ${QN_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 4g
+    pids_limit: 512
+    restart: unless-stopped
+
+volumes:
+  qn-data:

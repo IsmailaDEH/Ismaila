@@ -1,0 +1,30 @@
+name: quantum-nexus
+
+on:
+  push:
+    paths: ["quantum-nexus/**", ".github/workflows/quantum-nexus.yml"]
+  pull_request:
+    paths: ["quantum-nexus/**"]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: quantum-nexus/backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y pandoc
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: quantum-nexus/frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: quantum-nexus/frontend/package-lock.json }
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx vitest run
+      - run: npx vite build
