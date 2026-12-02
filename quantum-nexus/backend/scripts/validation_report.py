@@ -73,9 +73,9 @@ def main() -> None:
         by_domain.setdefault(cls.domain, []).append("\n".join(sec) + "\n")
 
     try:
-        out = subprocess.run([sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider"],
+        out = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider"],
                              cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=3600)
-        pytest_line = [l for l in out.stdout.strip().splitlines() if "passed" in l or "failed" in l][-1]
+        pytest_line = [l for l in out.stdout.strip().splitlines() if " passed" in l or " failed" in l][-1].strip("= ")
     except Exception as exc:  # noqa: BLE001
         pytest_line = f"(pytest non exécuté : {exc})"
 
