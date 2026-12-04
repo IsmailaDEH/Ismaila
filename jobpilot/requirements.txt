@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+jinja2
+pyyaml
+httpx
+pydantic>=2
+pypdf
+anthropic
+pytest

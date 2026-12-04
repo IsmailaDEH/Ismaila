@@ -1,0 +1,60 @@
+% CV ATS : une colonne, pas de tableau ni d'icône, titres standard, texte copiable (glyphtounicode).
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[((( babel )))]{babel}
+\usepackage[margin=1.6cm,top=1.3cm,bottom=1.3cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}\pdfgentounicode=1
+\definecolor{accent}{HTML}{1F4E79}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.2em,topsep=1pt}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{\MakeUppercase}[\vspace{-0.5em}\textcolor{accent}{\rule{\linewidth}{0.5pt}}]
+\titlespacing*{\section}{0pt}{0.7em}{0.35em}
+\hypersetup{pdftitle={((( nom ))) - ((( titre_cv )))},pdfauthor={((( nom )))}}
+\begin{document}
+
+{\LARGE\bfseries ((( nom )))}\\[2pt]
+{\large ((( titre_cv )))}\\[3pt]
+\small ((( contact )))
+
+\section{((( L.profil )))}
+\small ((( accroche )))
+
+\section{((( L.competences )))}
+\small
+((* for g in competences *))
+\textbf{((( g.groupe )))((( L.dp )))} ((( g['items'] | join(', ') )))\\[1pt]
+((* endfor *))
+
+\section{((( L.projets )))}
+\begin{itemize}
+((* for p in projets *))
+  \item \textbf{((( p.titre ))).} ((( p.puce )))
+((* endfor *))
+\end{itemize}
+{\footnotesize ((( L.code )))((( L.dp ))) \href{https://((( github )))/Ismaila}{((( github )))/Ismaila}}
+
+\section{((( L.experience )))}
+((* for e in experience *))
+\textbf{((( e.poste )))}, ((( e.lieu ))) \hfill ((( e.periode )))
+\begin{itemize}
+((* for b in e.puces *))  \item ((( b )))
+((* endfor *))\end{itemize}
+((* endfor *))
+
+\section{((( L.formation )))}
+((* for f in formation *))
+\textbf{((( f.diplome )))} \hfill ((( f.periode )))\\
+((( f.lieu )))((* if f.details *)). {\small ((( f.details )))}((* endif *))\\[2pt]
+((* endfor *))
+
+\section{((( L.langues )))}
+\small ((( langues )))
+
+\end{document}

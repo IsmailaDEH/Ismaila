@@ -1,0 +1,6 @@
+sorties/
+data/*.sqlite
+__pycache__/
+.pytest_cache/
+*.aux
+*.log

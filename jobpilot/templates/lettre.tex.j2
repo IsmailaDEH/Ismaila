@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[((( babel )))]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}\pdfgentounicode=1
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\hypersetup{pdftitle={((( objet )))},pdfauthor={((( nom )))}}
+\begin{document}
+
+\textbf{((( nom )))}\\
+((( contact_lignes )))
+
+\hfill\begin{minipage}{0.45\linewidth}
+((( entreprise )))((* if lieu *))\\ ((( lieu )))((* endif *))\\[0.6em]
+((( ville ))), ((( date )))
+\end{minipage}
+
+\vspace{1em}
+\textbf{((( L.objet )))((( L.dp ))) ((( objet )))}
+
+((( destinataire )))
+
+((* for p in paragraphes *))
+((( p )))
+
+((* endfor *))
+((( formule )))
+
+\vspace{1.2em}
+((( nom )))
+\end{document}

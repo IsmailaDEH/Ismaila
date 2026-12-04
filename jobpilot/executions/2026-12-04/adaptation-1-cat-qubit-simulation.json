@@ -1,0 +1,34 @@
+{
+ "langue": "en",
+ "titre_cv": "Efficient Cat Qubit Simulation Intern – M2 student in quantum physics",
+ "accroche": "Second-year Master's student in Quantum Theories (University of Tours, Institut Denis Poisson, CNRS) specialised in the numerical simulation of open quantum systems. I built a cat qubit simulator (Kerr cat Z gate, dissipative two-photon cat, Liouvillian spectrum by parity sectors) and Lindblad master-equation solvers, each validated against exact results, motivated by fault-tolerant quantum computing with cat qubits. Looking for a 6-month M2 internship in 2027, then a PhD in quantum technologies.",
+ "competences": [
+  {"groupe": "Quantum physics", "items": ["cat qubits (bosonic qubits)", "open quantum systems (Lindblad master equation)", "bit-flip / phase-flip error rates", "quantum information", "trapped ions", "condensed matter", "statistical physics"]},
+  {"groupe": "Numerical methods", "items": ["master-equation integration (RK4)", "Liouvillian diagonalisation", "exact diagonalisation (Lanczos)", "Monte Carlo (Metropolis, kinetic)", "symplectic integrators", "Gaussian processes"]},
+  {"groupe": "Programming and tools", "items": ["Python", "NumPy", "SciPy", "Matplotlib", "pytest", "Git", "GitHub Actions", "LaTeX", "Mathematica"]}
+ ],
+ "projets": [
+  {"id": "cat", "puce": "Simulated cat states with exact Wigner functions, a Z gate on a Kerr cat (fidelity 99.91% to 99.98%) and a dissipative two-photon cat: bit-flip time increased by 5.6 × 10^5 from |α|^2 = 1 to 6, obtained from the Liouvillian spectrum computed by parity sectors."},
+  {"id": "lindblad", "puce": "Wrote a Lindblad master-equation solver (RK4) from scratch; simulated T1, Ramsey and Rabi protocols with projection noise and fitted them like experimental data: T2 = 17.14 ± 0.09 µs."},
+  {"id": "ion", "puce": "Coupled an optical qubit to the motion of a trapped ion (Lamb-Dicke regime): carrier and sideband spectrum, red/blue thermometry (n = 1.002 for 1), sideband cooling limit within 1.7% of the rate equations."},
+  {"id": "hubbard", "puce": "Exact diagonalisation up to 63,504 states (Lanczos, fermionic signs): Bethe ansatz within 1.7%, superexchange J = 4t^2/U recovered within 0.2%."},
+  {"id": "numerique", "puce": "Finite differences (measured order 2.01), symplectic integrators (Verlet), Lyapunov exponent of the double pendulum (0.75 s^-1): systematic convergence and error control."}
+ ],
+ "mots_cles_integres": ["cat qubit", "simulation", "master equation", "Lindblad", "Liouvillian", "bit-flip", "error", "multi-mode", "Python", "NumPy", "SciPy"],
+ "points_faibles": ["Simulation multi-mode : ton simulateur traite un seul mode (un seul qubit de chat)", "Pas d'expérience directe en circuit QED / supraconducteurs", "Pas de méthode de réduction à grand nombre de modes (réseaux de tenseurs, modèles effectifs) dans le profil"],
+ "lettre": {
+  "destinataire": "Dear Hiring Committee,",
+  "objet": "Application – Efficient Cat Qubit Simulation Intern",
+  "paragraphes": [
+   "I am applying for the Efficient Cat Qubit Simulation internship at Alice & Bob. I am a second-year Master's student in Fundamental Physics (Quantum Theories track) at the University of Tours, Institut Denis Poisson (CNRS). The core question of this internship, making error-probability estimates for multi-mode cat-qubit operations computationally tractable while staying faithful to the exact master equation, is the kind of problem I have been working on in my own simulations.",
+   "To understand your architecture, I built a cat qubit simulator. It computes exact Wigner functions of cat states, calibrates a Z gate on a Kerr cat (fidelity 99.91% to 99.98%) and models the dissipative two-photon cat: by diagonalising the Liouvillian separately in each parity sector, I recovered the exponential suppression of bit-flips, with a bit-flip time increased by 5.6 × 10^5 from |α|^2 = 1 to 6. In another project I wrote a Lindblad solver from scratch and extracted T2 = 17.14 ± 0.09 µs from simulated T1, Ramsey and Rabi measurements, fitted as if they were experimental data.",
+   "Two habits from this work match the internship. I validate every method against an exact reference before trusting it: the Bethe ansatz for my exact diagonalisation of the Hubbard model (up to 63,504 states with Lanczos), rate equations for sideband cooling of a trapped ion (within 1.7%). I also pay attention to computational cost: going from one mode to many modes is exactly where the Hilbert space explodes, and I am eager to learn the reduction techniques your team uses to keep error estimates both fast and controlled.",
+   "I am looking for a 6-month M2 internship in 2027 and intend to continue with a PhD in quantum technologies. My code and results are public on github.com/IsmailaDEH. I would be glad to discuss how I could contribute to your simulation work."
+  ],
+  "formule": "Yours sincerely,"
+ },
+ "email": {
+  "objet": "Application – Efficient Cat Qubit Simulation Intern (M2, 2027)",
+  "corps": "Dear Hiring Committee,\n\nPlease find attached my CV and cover letter for the Efficient Cat Qubit Simulation internship. I am an M2 student in Quantum Theories at the University of Tours and I have built a cat qubit simulator (Kerr cat Z gate, dissipative two-photon cat, Liouvillian spectrum by parity sectors): https://github.com/IsmailaDEH/cat-qubit-simulator.\n\nI would be glad to discuss my application.\n\nBest regards,"
+ }
+}

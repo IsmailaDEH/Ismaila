@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPilot</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e1da;--accent:#1f4e79;--ok:#2e7d4f;--warn:#a1661b;--bad:#a33}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1c1b19;--fg:#ece9e2;--muted:#9a958b;--line:#2e2c28;--accent:#8db8e0;--ok:#6fbf8e;--warn:#d9a35a;--bad:#e07a7a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:20px}.muted{color:var(--muted)}.small{font-size:13px}
+nav{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;padding:12px 14px;color:var(--muted);cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--fg);border-color:var(--accent)}
+main{padding:20px 24px;max-width:1150px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{min-height:120px}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font:inherit}
+.btn.sec{background:none;color:var(--accent);border:1px solid var(--accent)}.btn:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.s-pret{color:var(--warn)}.s-envoyee{color:var(--ok)}.s-a_soumettre{color:var(--accent)}.s-ecartee,.s-refus{color:var(--bad)}
+.score{font-variant-numeric:tabular-nums;font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:7px;max-height:340px;overflow:auto;font-size:13px}
+.hide{display:none}.chips span{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:5px;background:var(--bg);font-size:12px}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;max-width:420px}
+</style>
+</head>
+<body>
+<header><h1>JobPilot</h1><span class="muted" id="etat">…</span></header>
+<nav>
+  <button data-tab="recherche" class="on">1 · Trouver des offres</button>
+  <button data-tab="offres">2 · Offres</button>
+  <button data-tab="candidatures">3 · Candidatures</button>
+</nav>
+<main>
+<section id="recherche">
+  <div class="card">
+    <h3 style="margin-top:0">Recherche automatique</h3>
+    <div class="row">
+      <div><label>Mots-clés</label><input id="q" value="quantum"></div>
+      <div><label>Lieu (Adzuna)</label><input id="lieu" placeholder="Paris, Grenoble…"></div>
+      <div><label>Pertinence minimale (%)</label><input id="smin" type="number" value="30"></div>
+    </div>
+    <label>Sources</label>
+    <div class="small"><label style="display:inline"><input type="checkbox" class="src" value="remotive" checked style="width:auto"> Remotive</label> ·
+      <label style="display:inline"><input type="checkbox" class="src" value="arbeitnow" checked style="width:auto"> Arbeitnow</label> ·
+      <label style="display:inline"><input type="checkbox" class="src" value="adzuna" checked style="width:auto"> Adzuna (clé)</label> ·
+      <label style="display:inline"><input type="checkbox" class="src" value="france_travail" checked style="width:auto"> France Travail (clé)</label></div>
+    <p><button class="btn" onclick="chercher()">Chercher</button>
+       <button class="btn sec" onclick="autopilote()">Autopilote : chercher + préparer les 5 meilleures</button></p>
+    <div id="res-recherche" class="small"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Ajouter une offre à la main</h3>
+    <p class="small muted">Pour les stages de labo (ABG, EURAXESS, sites de laboratoires, LinkedIn) : colle le texte de l'offre.</p>
+    <div class="row">
+      <div><label>Intitulé</label><input id="m-titre"></div>
+      <div><label>Organisme / labo</label><input id="m-ent"></div>
+      <div><label>Lieu</label><input id="m-lieu"></div>
+    </div>
+    <div class="row">
+      <div><label>URL</label><input id="m-url"></div>
+      <div><label>Email de contact (si connu)</label><input id="m-mail"></div>
+    </div>
+    <label>Texte de l'offre</label><textarea id="m-desc"></textarea>
+    <p><button class="btn" onclick="ajouter()">Ajouter</button></p>
+  </div>
+</section>
+
+<section id="offres" class="hide">
+  <div class="card"><table><thead><tr><th>Pert.</th><th>Offre</th><th>Contact</th><th>Statut</th><th></th></tr></thead><tbody id="t-offres"></tbody></table></div>
+  <div class="card hide" id="detail-offre"></div>
+</section>
+
+<section id="candidatures" class="hide">
+  <div class="card"><table><thead><tr><th>#</th><th>Offre</th><th>ATS avant → après</th><th>Statut</th><th>Fichiers</th><th></th></tr></thead><tbody id="t-cand"></tbody></table></div>
+  <div class="card hide" id="detail-cand"></div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json(); if(!r.ok) throw new Error(j.detail || r.statusText); return j;
+}
+function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none', 5000); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== b.dataset.tab));
+  if(b.dataset.tab==='offres') chargerOffres(); if(b.dataset.tab==='candidatures') chargerCand();
+});
+async function etat(){
+  const e = await api('/api/etat');
+  $('#etat').textContent = `${e.nom} · IA : ${e.claude ? 'API Claude' : 'manuel / heuristique'} · SMTP : ${e.smtp ? 'configuré' : 'non configuré'} · envois aujourd'hui ${e.envoyees_aujourdhui}/${e.plafond}`;
+}
+const sources = () => [...document.querySelectorAll('.src:checked')].map(x => x.value);
+async function chercher(){
+  $('#res-recherche').textContent = 'Recherche…';
+  try{
+    const r = await api('/api/recherche', {requete:$('#q').value, sources:sources(), lieu:$('#lieu').value, score_min:+$('#smin').value});
+    const err = Object.entries(r.erreurs).map(([k,v]) => `<div class="muted">${esc(k)} : ${esc(v)}</div>`).join('');
+    $('#res-recherche').innerHTML = `<p>${r.trouvees} offres trouvées, ${r.retenues.length} retenues.</p>${err}`;
+  }catch(e){ $('#res-recherche').textContent = e.message; }
+}
+async function autopilote(){
+  $('#res-recherche').textContent = 'Autopilote en cours (recherche + adaptation + PDF)…';
+  try{
+    const r = await api('/api/autopilote', {requete:$('#q').value, sources:sources(), lieu:$('#lieu').value, score_min:+$('#smin').value});
+    $('#res-recherche').innerHTML = `<p>${r.trouvees} trouvées · ${r.retenues.length} retenues · ${r.preparees.length} candidatures préparées (onglet 3 pour valider).</p>`;
+  }catch(e){ $('#res-recherche').textContent = e.message; }
+}
+async function ajouter(){
+  try{
+    const r = await api('/api/offres', {titre:$('#m-titre').value, entreprise:$('#m-ent').value, lieu:$('#m-lieu').value,
+      url:$('#m-url').value, contact_email:$('#m-mail').value, description:$('#m-desc').value});
+    toast('Offre ajoutée (#'+r.id+')'); document.querySelector('[data-tab=offres]').click(); voirOffre(r.id);
+  }catch(e){ toast(e.message); }
+}
+async function chargerOffres(){
+  const l = await api('/api/offres');
+  $('#t-offres').innerHTML = l.map(o => `<tr><td class="score">${o.pertinence}%</td>
+    <td><b>${esc(o.titre)}</b><br><span class="muted small">${esc(o.entreprise)} · ${esc(o.lieu)} · ${esc(o.source)}</span></td>
+    <td class="small">${esc(o.contact_email) || '<span class="muted">portail</span>'}</td>
+    <td>${o.statut ? `<span class="pill s-${o.statut}">${o.statut}</span>` : ''}</td>
+    <td><button class="btn sec" onclick="voirOffre(${o.id})">Ouvrir</button></td></tr>`).join('') || '<tr><td colspan=5 class="muted">Aucune offre.</td></tr>';
+}
+async function voirOffre(id){
+  const o = await api('/api/offres/'+id); const d = $('#detail-offre'); d.classList.remove('hide');
+  d.innerHTML = `<h3 style="margin-top:0">${esc(o.titre)}</h3><p class="muted">${esc(o.entreprise)} · ${esc(o.lieu)} · <a href="${esc(o.url)}" target="_blank">offre</a></p>
+    <pre>${esc(o.description)}</pre>
+    <p><button class="btn" onclick="preparer(${id},'auto')">Adapter CV + lettre (automatique)</button>
+       <button class="btn sec" onclick="preparer(${id},'heuristique')">Sans IA</button>
+       <button class="btn sec" onclick="copierPrompt(${id})">Copier le prompt pour claude.ai</button></p>
+    <label>Mode manuel : colle ici le JSON renvoyé par claude.ai</label><textarea id="collee-${id}"></textarea>
+    <p><button class="btn sec" onclick="preparerColle(${id})">Générer à partir du JSON collé</button></p>`;
+  d.scrollIntoView({behavior:'smooth'});
+}
+async function copierPrompt(id){ const r = await api(`/api/offres/${id}/prompt`); await navigator.clipboard.writeText(r.prompt); toast('Prompt copié : colle-le dans claude.ai'); }
+async function preparer(id, mode){ toast('Génération en cours…'); try{ const r = await api(`/api/offres/${id}/preparer`, {mode}); finiPrep(r);}catch(e){toast(e.message);} }
+async function preparerColle(id){ try{ const r = await api(`/api/offres/${id}/preparer`, {reponse_collee: $('#collee-'+id).value}); finiPrep(r);}catch(e){toast(e.message);} }
+function finiPrep(r){ toast(`Prêt : ATS ${r.ats_avant}% → ${r.ats_apres}%`); document.querySelector('[data-tab=candidatures]').click(); voirCand(r.candidature); }
+async function chargerCand(){
+  const l = await api('/api/candidatures');
+  $('#t-cand').innerHTML = l.map(a => `<tr><td>${a.id}</td><td><b>${esc(a.titre)}</b><br><span class="muted small">${esc(a.entreprise)} · ${esc(a.mode)}</span></td>
+    <td class="score">${a.ats_avant ?? '–'}% → ${a.ats_apres ?? '–'}%</td><td><span class="pill s-${a.statut}">${a.statut}</span></td>
+    <td class="small"><a href="/api/candidatures/${a.id}/cv.pdf" target="_blank">CV</a> · <a href="/api/candidatures/${a.id}/lettre.pdf" target="_blank">Lettre</a></td>
+    <td><button class="btn sec" onclick="voirCand(${a.id})">Valider</button></td></tr>`).join('') || '<tr><td colspan=6 class="muted">Aucune candidature.</td></tr>';
+}
+async function voirCand(id){
+  const a = await api('/api/candidatures/'+id); const d = $('#detail-cand'); d.classList.remove('hide');
+  const c = a.contenu, ap = a.ats_apres || {};
+  d.innerHTML = `<h3 style="margin-top:0">#${id} · ${esc(a.titre)} <span class="pill s-${a.statut}">${a.statut}</span></h3>
+    <p class="muted">${esc(a.entreprise)} · <a href="${esc(a.url)}" target="_blank">offre</a> · ATS ${a.ats_avant?.score}% → <b>${ap.score}%</b></p>
+    <div class="row"><div><label>Mots-clés présents</label><div class="chips">${(ap.presents||[]).map(k=>`<span>${esc(k)}</span>`).join('')}</div></div>
+    <div><label>Manquants mais dans ton profil (à faire remonter)</label><div class="chips">${(ap.manquants_justifiables||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div>
+    <div><label>Exigences non couvertes (ne pas inventer)</label><div class="chips">${(c.points_faibles||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div></div>
+    <p><a class="btn sec" href="/api/candidatures/${id}/cv.pdf" target="_blank">Voir le CV</a> <a class="btn sec" href="/api/candidatures/${id}/lettre.pdf" target="_blank">Voir la lettre</a></p>
+    <label>Destinataire</label><input id="dest-${id}" value="${esc(a.destinataire || a.contact_email || '')}" placeholder="email du recruteur (sinon : dépôt sur le portail)">
+    <p><button class="btn sec" onclick="apercu(${id})">Aperçu de l'email</button>
+       <button class="btn" onclick="envoyer(${id})" ${a.statut==='envoyee'?'disabled':''}>Valider et envoyer</button>
+       <button class="btn sec" onclick="statut(${id},'a_soumettre')">Je dépose sur le portail</button>
+       <button class="btn sec" onclick="statut(${id},'envoyee')">Marquer envoyée</button>
+       <button class="btn sec" onclick="statut(${id},'ecartee')">Écarter</button></p>
+    <div id="ap-${id}"></div>`;
+  d.scrollIntoView({behavior:'smooth'});
+}
+async function apercu(id){
+  const r = await api(`/api/candidatures/${id}/envoyer`, {confirmer:false, destinataire:$('#dest-'+id).value || null});
+  $('#ap-'+id).innerHTML = r.apercu ? `<pre>À : ${esc(r.apercu.a)}\nObjet : ${esc(r.apercu.objet)}\nPJ : ${esc(r.apercu.pieces_jointes.join(', '))}\n\n${esc(r.apercu.corps)}</pre>` : `<p>${esc(r.raison)} — <a href="${esc(r.url)}" target="_blank">ouvrir le portail</a></p>`;
+}
+async function envoyer(id){
+  const dest = $('#dest-'+id).value; if(!dest){ return apercu(id); }
+  if(!confirm(`Envoyer la candidature à ${dest} ?`)) return;
+  try{ const r = await api(`/api/candidatures/${id}/envoyer`, {confirmer:true, destinataire:dest}); toast(r.envoye ? 'Envoyée ✔' : r.raison); voirCand(id); chargerCand(); etat(); }
+  catch(e){ toast(e.message); }
+}
+async function statut(id, s){ await api(`/api/candidatures/${id}/statut/${s}`, {}); voirCand(id); chargerCand(); }
+etat();
+</script>
+</body>
+</html>

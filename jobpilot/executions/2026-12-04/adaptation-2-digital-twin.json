@@ -1,0 +1,34 @@
+{
+ "langue": "en",
+ "titre_cv": "Digital Twin & Surrogate Modelling Intern – M2 student in quantum physics",
+ "accroche": "Second-year Master's student in Quantum Theories (University of Tours, Institut Denis Poisson, CNRS) combining physical simulation, surrogate models and data. I coded a Gaussian-process surrogate with uncertainty quantification and active learning, extracted qubit parameters (T1, T2) from simulated noisy measurements, and built a cat qubit simulator, motivated by fault-tolerant quantum computing with cat qubits. Looking for a 6-month M2 internship in 2027, then a PhD.",
+ "competences": [
+  {"groupe": "Simulation and surrogate models", "items": ["physical simulation", "surrogate models (Gaussian processes)", "uncertainty quantification", "active learning", "parameter fitting from noisy data", "sparse regression (SINDy)"]},
+  {"groupe": "Quantum physics", "items": ["cat qubits (bosonic qubits)", "open quantum systems (Lindblad master equation)", "qubit decoherence (T1, T2, Ramsey, Rabi)", "trapped ions", "statistical physics"]},
+  {"groupe": "Programming and tools", "items": ["Python", "NumPy", "SciPy", "Matplotlib", "pytest", "Git", "GitHub Actions", "LaTeX", "Mathematica"]}
+ ],
+ "projets": [
+  {"id": "gp", "puce": "Gaussian-process surrogate coded from scratch (RBF kernel, marginal likelihood, Cholesky) trained on 14 noisy energies: r_e(H2) = 0.7400 ± 0.0021 Å with uncertainty propagated by posterior sampling; active learning cut the error by 34%."},
+  {"id": "lindblad", "puce": "Lindblad solver (RK4) written from scratch; simulated T1, Ramsey and Rabi measurements with projection noise, then fitted them like experimental data: T2 = 17.14 ± 0.09 µs."},
+  {"id": "cat", "puce": "Cat qubit simulator: exact Wigner functions, Z gate on a Kerr cat (fidelity 99.91% to 99.98%), dissipative two-photon cat with bit-flip time increased by 5.6 × 10^5 from |α|^2 = 1 to 6 (Liouvillian spectrum by parity sectors)."},
+  {"id": "sindy", "puce": "Data-driven model discovery: sparse regression (STLSQ) coded from scratch recovers the Lorenz equations within 0.13% from data with 1% noise."},
+  {"id": "ion", "puce": "Trapped-ion qubit coupled to its motion: sideband spectrum, red/blue thermometry (n = 1.002 for 1), sideband cooling limit within 1.7% of the rate equations."}
+ ],
+ "mots_cles_integres": ["digital twin", "surrogate models", "simulation", "experimental data", "cat qubit", "uncertainty", "Gaussian processes", "Python"],
+ "points_faibles": ["Pas de données expérimentales réelles de dispositifs : tes ajustements portent sur des mesures simulées", "Pas d'expérience en deep learning / frameworks ML (PyTorch…) dans le profil", "Description de l'offre incomplète : relire les exigences exactes sur la page Lever"],
+ "lettre": {
+  "destinataire": "Dear Hiring Committee,",
+  "objet": "Application – Digital Twin & Surrogate Modelling Intern",
+  "paragraphes": [
+   "I am applying for the Digital Twin & Surrogate Modelling internship in the Simulation Engine team at Alice & Bob. I am a second-year Master's student in Fundamental Physics (Quantum Theories track) at the University of Tours, Institut Denis Poisson (CNRS). Building a digital twin of cat-qubit devices brings together the three things I enjoy most in my work: physical simulation, statistical models and confrontation with data.",
+   "I have worked on each piece separately. I coded a Gaussian-process surrogate from scratch (marginal likelihood, Cholesky) trained on 14 noisy energies; it gives r_e(H2) = 0.7400 ± 0.0021 Å with uncertainty propagated by posterior sampling, and active learning reduced the error by 34% compared with random sampling. I also learned its limits: with few data points the noise is underestimated and the 95% interval covers only 85% of the true curve, which is why calibration matters for a digital twin. On the quantum side, I wrote a Lindblad solver and extracted T1 and T2 = 17.14 ± 0.09 µs from simulated noisy measurements, and I built a cat qubit simulator whose dissipative model reproduces the exponential suppression of bit-flips (bit-flip time increased by 5.6 × 10^5 from |α|^2 = 1 to 6).",
+   "My next step would be to connect these pieces on real device data, which is exactly what this internship offers. I validate every model against an exact reference before using it, and I keep my code tested and reproducible (70 automated tests, continuous integration).",
+   "I am looking for a 6-month M2 internship in 2027 and intend to continue with a PhD in quantum technologies. My code is public on github.com/IsmailaDEH. I would be glad to discuss how I could contribute to your team."
+  ],
+  "formule": "Yours sincerely,"
+ },
+ "email": {
+  "objet": "Application – Digital Twin & Surrogate Modelling Intern (M2, 2027)",
+  "corps": "Dear Hiring Committee,\n\nPlease find attached my CV and cover letter for the Digital Twin & Surrogate Modelling internship. I am an M2 student in Quantum Theories at the University of Tours; I have built Gaussian-process surrogates with uncertainty quantification and a cat qubit simulator: https://github.com/IsmailaDEH.\n\nI would be glad to discuss my application.\n\nBest regards,"
+ }
+}

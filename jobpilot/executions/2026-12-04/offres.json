@@ -1,0 +1,16 @@
+[
+ {
+  "titre": "Efficient Cat Qubit Simulation Intern M/F",
+  "entreprise": "Alice & Bob",
+  "lieu": "Paris, France",
+  "url": "https://jobs.lever.co/alice-bob/20b01abb-4357-497f-a854-40e08ce08b10",
+  "description": "[Résumé reconstitué à partir des résultats de recherche ; seules les informations confirmées sont gardées. Lire le texte complet sur la page Lever avant envoi]\nResearch internship, 6 months, starting February 2027, Paris. Alice & Bob builds a fault-tolerant quantum computer based on cat qubits.\nContext: estimating error probabilities of multi-mode operations on cat qubits is computationally hard; the internship aims to make these estimates computationally tractable.\nMissions: build simulation methods for many-mode cat-qubit systems; validate them against exact master-equation results where those exist."
+ },
+ {
+  "titre": "Digital Twin & Surrogate Modelling Intern M/F",
+  "entreprise": "Alice & Bob",
+  "lieu": "Paris, France (hybride)",
+  "url": "https://jobs.lever.co/alice-bob/a3f8c3ec-2419-433c-baae-100460e842cd",
+  "description": "[Résumé reconstitué à partir des résultats de recherche ; seules les informations confirmées sont gardées. Lire le texte complet sur la page Lever avant envoi]\nInternship, 6 months, starting February 2027, Paris (hybrid), Simulation Engine team. Alice & Bob builds a fault-tolerant quantum computer based on cat qubits.\nFocus: combining simulations, surrogate models and experimental data for cat-qubit devices (digital twin)."
+ }
+]
