@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décohérence d'un qubit · Laboratoire interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">Laboratoire interactif</a>
+  <nav><a href="index.html">Applications</a><a href="../index.html">Portfolio</a><button id="theme" aria-label="Changer de thème">☾</button></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="mono">APPLICATION 4 · SYSTÈMES QUANTIQUES OUVERTS · LINDBLAD</div>
+  <h1>Décohérence d'un qubit</h1>
+  <p class="lead">Qubit piloté dans le référentiel tournant, H = (Δ/2)σ<sub>z</sub> + (Ω/2)σ<sub>x</sub>, avec relaxation (taux γ₁) et déphasage pur (γ<sub>φ</sub>). Pour un qubit, l'équation de Lindblad équivaut exactement aux équations de Bloch, intégrées ici en RK4 avec T₁ = 1/γ₁ et T₂ = 1/(γ₁/2 + γ<sub>φ</sub>) ≤ 2T₁. Choisissez un protocole de labo, puis « mesurez » avec un nombre fini de coups. Voir le <a href="https://github.com/IsmailaDEH/Ismaila/tree/main/projets/11-qubit-decoherence-lindblad">projet 11</a>.</p>
+  <div class="app">
+    <div class="panneau">
+      <h2>Protocole</h2>
+      <select id="proto">
+        <option value="rabi">Oscillations de Rabi (pilotage continu)</option>
+        <option value="ramsey" selected>Franges de Ramsey (π/2 – attente τ – π/2)</option>
+        <option value="t1">Relaxation T₁ (π – attente τ)</option>
+      </select>
+      <label>Fréquence de Rabi Ω/2π (MHz) <span class="val" id="v-om"></span></label><input id="om" type="range" min="0.05" max="2" step="0.05" value="0.5">
+      <label>Désaccord Δ/2π (MHz) <span class="val" id="v-de"></span></label><input id="de" type="range" min="-1" max="1" step="0.01" value="0.3">
+      <label>T₁ (µs) <span class="val" id="v-t1"></span></label><input id="t1" type="range" min="1" max="60" step="0.5" value="20">
+      <label>Déphasage pur γ<sub>φ</sub> (µs⁻¹) <span class="val" id="v-gp"></span></label><input id="gp" type="range" min="0" max="0.5" step="any" value="0.0333">
+      <label>Durée affichée (µs) <span class="val" id="v-tm"></span></label><input id="tm" type="range" min="2" max="100" step="1" value="30">
+      <label>Coups par point (bruit de projection) <span class="val" id="v-ns"></span></label><input id="ns" type="range" min="1" max="4" step="1" value="2">
+      <div class="boutons"><button class="b plein" id="go">Rejouer l'animation</button></div>
+    </div>
+    <div class="vues">
+      <div class="vues deux">
+        <div class="vue"><canvas id="sphere"></canvas></div>
+        <div class="vue"><canvas id="pop"></canvas></div>
+      </div>
+      <div class="mesures">
+        <div class="mesure"><div class="mono">T₁ INJECTÉ</div><div class="v" id="m-t1">—</div></div>
+        <div class="mesure"><div class="mono">T₂ = 1/(γ₁/2+γφ)</div><div class="v" id="m-t2">—</div></div>
+        <div class="mesure"><div class="mono" id="l-fit">AJUSTEMENT</div><div class="v" id="m-fit">—</div></div>
+        <div class="mesure"><div class="mono">PURETÉ Tr ρ²</div><div class="v" id="m-p">—</div></div>
+      </div>
+      <p class="note" id="explic"></p>
+    </div>
+  </div>
+</div></main>
+<footer class="mono">Ismaila Amadou Deh · <a href="https://github.com/IsmailaDEH/Ismaila">code source</a></footer>
+<script src="commun.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const DPI = 2 * Math.PI;
+// Équations de Bloch issues du lindbladien (convention σz = +1 pour |e>, relaxation vers z = −1)
+function bloch(r, Om, De, T1, T2) {
+  const [x, y, z] = r;
+  return [-De * y - x / T2, De * x - Om * z - y / T2, Om * y - (z + 1) / T1];
+}
+function rk4(r, h, p) {
+  const ad = (u, k, c) => u.map((v, i) => v + c * k[i]);
+  const f = (u) => bloch(u, ...p);
+  const k1 = f(r), k2 = f(ad(r, k1, h / 2)), k3 = f(ad(r, k2, h / 2)), k4 = f(ad(r, k3, h));
+  return r.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+}
+// Impulsion instantanée : rotation d'angle θ autour de x (même sens que le terme Ω)
+function rotX([x, y, z], th) { return [x, y * Math.cos(th) - z * Math.sin(th), y * Math.sin(th) + z * Math.cos(th)]; }
+let traj = [], courbe = null, k0 = 0;
+function simuler() {
+  const proto = $('proto').value, Om = DPI * +$('om').value, De = DPI * +$('de').value;
+  const T1 = +$('t1').value, gp = +$('gp').value, T2 = 1 / (0.5 / T1 + gp), tm = +$('tm').value;
+  const nShots = 10 ** +$('ns').value;
+  $('v-om').textContent = fmtNombre(+$('om').value, 2); $('v-de').textContent = fmtNombre(+$('de').value, 2);
+  $('v-t1').textContent = $('t1').value; $('v-gp').textContent = fmtNombre(gp, 3); $('v-tm').textContent = $('tm').value;
+  $('v-ns').textContent = nShots;
+  $('m-t1').textContent = fmtNombre(T1, 1) + ' µs'; $('m-t2').textContent = fmtNombre(T2, 2) + ' µs';
+  const dt = Math.min(0.01, 0.05 / Math.max(Om, Math.abs(De), 1));
+  const nPas = Math.round(tm / dt), tous = Math.max(1, Math.floor(nPas / 600));
+  let r;
+  const pilotage = proto === 'rabi' ? [Om, De, T1, T2] : [0, De, T1, T2];
+  if (proto === 'rabi') r = [0, 0, -1];
+  else if (proto === 'ramsey') r = rotX([0, 0, -1], Math.PI / 2);
+  else r = rotX([0, 0, -1], Math.PI);
+  const ts = [0], pe = [], mes = [], tsMes = [];
+  const lecture = (u) => proto === 'ramsey' ? (1 + rotX(u, Math.PI / 2)[2]) / 2 : (1 + u[2]) / 2;
+  traj = [r.slice()]; pe.push(lecture(r));
+  const u = rng(42), toutesMes = Math.max(1, Math.floor(nPas / 60));
+  for (let k = 1; k <= nPas; k++) {
+    r = rk4(r, dt, pilotage);
+    if (k % tous === 0) { ts.push(k * dt); pe.push(lecture(r)); traj.push(r.slice()); }
+    if (k % toutesMes === 0) {
+      // Bruit de projection : nShots tirages de Bernoulli de probabilité P_e (approximation gaussienne au-delà de 100)
+      const p = Math.min(1, Math.max(0, lecture(r)));
+      let n = 0;
+      if (nShots <= 100) { for (let i = 0; i < nShots; i++) if (u() < p) n++; n /= nShots; }
+      else { const g = Math.sqrt(-2 * Math.log(u() + 1e-300)) * Math.cos(DPI * u()); n = p + g * Math.sqrt(p * (1 - p) / nShots); }
+      tsMes.push(k * dt); mes.push(n);
+    }
+  }
+  const pur = (1 + r[0] ** 2 + r[1] ** 2 + r[2] ** 2) / 2;
+  $('m-p').textContent = fmtNombre(pur, 3);
+  // Ajustements simples sur les « mesures »
+  if (proto === 't1') {
+    const xs = [], ys = [];
+    tsMes.forEach((t, i) => { if (mes[i] > 0.02) { xs.push(t); ys.push(Math.log(mes[i])); } });
+    const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+    $('l-fit').textContent = 'T₁ AJUSTÉ (ln Pₑ)'; $('m-fit').textContent = n > 3 ? fmtNombre(-sxx / sxy, 2) + ' µs' : '—';
+  } else if (proto === 'ramsey') {
+    $('l-fit').textContent = 'FRÉQ. DES FRANGES'; $('m-fit').textContent = fmtNombre(Math.abs(+$('de').value), 2) + ' MHz';
+  } else {
+    const s = Om * Om * T1 * T2 / (1 + (De * T2) ** 2);
+    $('l-fit').textContent = 'Pₑ STATIONNAIRE (BLOCH)'; $('m-fit').textContent = fmtNombre(0.5 * s / (1 + s), 3);
+  }
+  const env = proto === 'ramsey' ? ts.map((t) => 0.5 + 0.5 * Math.exp(-t / T2)) : proto === 't1' ? ts.map((t) => Math.exp(-t / T1)) : null;
+  courbe = { ts, pe, tsMes, mes, env, proto, tm };
+  $('explic').innerHTML = {
+    rabi: 'Le qubit part de |g⟩ et oscille sous l\'effet du pilotage. L\'amortissement mène à un état stationnaire mixte (vecteur de Bloch à l\'intérieur de la sphère). Avec Δ ≠ 0, l\'oscillation est plus rapide (√(Ω²+Δ²)) mais de contraste réduit.',
+    ramsey: 'Une impulsion π/2 place le qubit sur l\'équateur ; il précesse à la fréquence Δ pendant τ, puis une seconde impulsion π/2 convertit la phase en population. L\'enveloppe des franges décroît en e<sup>−τ/T₂</sup> (pointillés) : c\'est la mesure standard de T₂.',
+    t1: 'Une impulsion π prépare |e⟩, qui relaxe vers |g⟩ en e<sup>−τ/T₁</sup>. Le T₁ « ajusté » est obtenu par régression de ln Pₑ sur les points bruités : il s\'écarte d\'autant plus du T₁ injecté que le nombre de coups est faible.',
+  }[proto];
+  k0 = 0;
+}
+function sphere(n) {
+  const { ctx, w, h } = preparer($('sphere'), 0.9);
+  ctx.clearRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.38, cx = w / 2, cy = h / 2 + 6;
+  const az = -0.6, el = 0.35;
+  const P = ([x, y, z]) => {
+    const x1 = x * Math.cos(az) - y * Math.sin(az), y1 = x * Math.sin(az) + y * Math.cos(az);
+    return [cx + R * x1, cy - R * (z * Math.cos(el) - y1 * Math.sin(el)), y1 * Math.cos(el) + z * Math.sin(el)];
+  };
+  ctx.strokeStyle = couleur('--line'); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  for (const cercle of [(a) => [Math.cos(a), Math.sin(a), 0], (a) => [Math.cos(a), 0, Math.sin(a)], (a) => [0, Math.cos(a), Math.sin(a)]]) {
+    ctx.beginPath(); for (let i = 0; i <= 80; i++) { const p = P(cercle((i / 80) * DPI)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+  }
+  ctx.font = '12px "JetBrains Mono", monospace'; ctx.fillStyle = couleur('--muted');
+  [[[0, 0, 1.15], '|e⟩'], [[0, 0, -1.22], '|g⟩'], [[1.25, 0, 0], 'x'], [[0, 1.25, 0], 'y']].forEach(([v, t]) => { const p = P(v); ctx.fillText(t, p[0] - 8, p[1] + 4); });
+  const acc = couleur('--accent');
+  ctx.strokeStyle = acc; ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let i = 0; i <= n && i < traj.length; i++) { const p = P(traj[i]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+  ctx.stroke();
+  const v = traj[Math.min(n, traj.length - 1)], p = P(v);
+  ctx.strokeStyle = couleur('--accent2'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  ctx.fillStyle = couleur('--accent2'); ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fill();
+}
+function graphe(n) {
+  const c = courbe, k = Math.min(n, c.ts.length - 1), tk = c.ts[k];
+  const s = [{ x: c.ts.slice(0, k + 1), y: c.pe.slice(0, k + 1), couleur: couleur('--accent'), label: 'Pₑ exacte' }];
+  const im = c.tsMes.filter((t) => t <= tk).length;
+  s.push({ x: c.tsMes.slice(0, im), y: c.mes.slice(0, im), couleur: couleur('--accent2'), points: true, label: 'mesures' });
+  if (c.env) s.push({ x: c.ts, y: c.env, couleur: couleur('--muted'), tirets: true, label: c.proto === 't1' ? 'e^(−τ/T₁)' : 'enveloppe T₂' });
+  tracer($('pop'), s, { xmin: 0, xmax: c.tm, ymin: -0.05, ymax: 1.08, xlabel: c.proto === 'rabi' ? 't (µs)' : 'τ (µs)', ylabel: 'Pₑ', ratio: 0.9 });
+}
+function boucle() {
+  if (courbe) { k0 = Math.min(k0 + 4, traj.length - 1); sphere(k0); graphe(k0); }
+  requestAnimationFrame(boucle);
+}
+document.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', simuler));
+$('go').onclick = () => { k0 = 0; };
+simuler(); boucle();
+</script>
+</body>
+</html>

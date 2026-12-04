@@ -8,7 +8,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?logo=scipy&logoColor=white) ![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white) ![Mathematica](https://img.shields.io/badge/Mathematica-DD1100?logo=wolframmathematica&logoColor=white) ![ROOT](https://img.shields.io/badge/ROOT-CERN-1f4e79) ![tests](https://github.com/IsmailaDEH/Ismaila/actions/workflows/tests.yml/badge.svg)
 
-[🌐 Portfolio](https://ismailadeh.github.io/Ismaila/) · [📄 Portfolio PDF](cv/portfolio.pdf) · [💼 LinkedIn](https://www.linkedin.com/in/ismaila-amadou-deh) · [🐙 GitHub](https://github.com/IsmailaDEH)
+[🌐 Portfolio](https://ismailadeh.github.io/Ismaila/) · [🎛 Laboratoire interactif](https://ismailadeh.github.io/Ismaila/apps/) · [📄 Portfolio PDF](cv/portfolio.pdf) · [💼 LinkedIn](https://www.linkedin.com/in/ismaila-amadou-deh) · [🐙 GitHub](https://github.com/IsmailaDEH)
 
 </div>
 
@@ -61,6 +61,19 @@
 | 04 | [🤖 Découverte d'équations (SINDy)](projets/04-decouverte-equations-sindy) | Régression creuse | Lorenz retrouvé à 0,13 % avec 1 % de bruit |
 | 05 | [🪐 Orbites et intégrateurs](projets/05-orbites-kepler-integrateurs) | Euler, RK4, Verlet symplectique | Kepler : pente 1,5000 ; L conservé à 10⁻¹⁵ |
 
+## 🎛 Laboratoire interactif
+
+Quatre applications web qui tournent dans le navigateur, sans installation : **[ismailadeh.github.io/Ismaila/apps](https://ismailadeh.github.io/Ismaila/apps/)**
+
+| Application | Ce qu'on manipule | Contrôle affiché |
+|---|---|---|
+| [🌀 Pendule double](https://ismailadeh.github.io/Ismaila/apps/pendule.html) | angles initiaux, masses, écart δθ, pas RK4 | exposant de Lyapunov en direct, dérive de l'énergie |
+| [🧲 Modèle d'Ising 2D](https://ismailadeh.github.io/Ismaila/apps/ising.html) | T, champ h, taille du réseau (jusqu'à 256²) | m(T) comparée à la solution exacte d'Onsager |
+| [🪐 Orbites et intégrateurs](https://ismailadeh.github.io/Ismaila/apps/orbites.html) | excentricité, pas, Euler / RK4 / Verlet | erreur d'énergie \|ΔE/E₀\| et coût en évaluations |
+| [⚛️ Décohérence d'un qubit](https://ismailadeh.github.io/Ismaila/apps/qubit.html) | protocoles Rabi / Ramsey / T₁, Ω, Δ, T₁, γ_φ, nombre de coups | T₂ théorique, T₁ ajusté sur des mesures bruitées |
+
+Code : [`docs/apps/`](docs/apps) (JavaScript sans dépendance). Le script `docs/apps/tests/verifier.js` ouvre chaque page dans Chromium (en CI) et contrôle la physique : conservation de l'énergie, phases d'Ising, erreur bornée de Verlet, T₁ ajusté à 10 %.
+
 ## 🔗 Autres dépôts
 
 | Dépôt | Contenu |
@@ -100,6 +113,7 @@
 Ismaila/
 ├── projets/01 … 12/        # chaque projet : src/, tests/, figures/, resultats.json, README.md
 ├── docs/                   # site portfolio (GitHub Pages)
+│   └── apps/               # laboratoire interactif (4 applications web)
 ├── cv/                     # portfolio LaTeX → PDF
 ├── profil-github/          # README de profil à copier
 ├── .github/workflows/      # tests automatiques

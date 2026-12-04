@@ -1,0 +1,44 @@
+:root{--bg:#f4f2ee;--bg2:#ebe8e2;--fg:#1a1917;--muted:#6b675f;--line:#d9d5cc;--card:#fbfaf7;--accent:#1f4e79;--accent2:#b5532b;--accent3:#3d7a4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--bg2:#1c1b19;--fg:#ece9e2;--muted:#9a958b;--line:#2e2c28;--card:#1c1b19;--accent:#8db8e0;--accent2:#e59a72;--accent3:#86c495}}
+:root[data-theme="dark"]{--bg:#141413;--bg2:#1c1b19;--fg:#ece9e2;--muted:#9a958b;--line:#2e2c28;--card:#1c1b19;--accent:#8db8e0;--accent2:#e59a72;--accent3:#86c495}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media(min-width:700px){.wrap{padding:0 32px}}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{font:600 1.3rem "Cormorant Garamond",serif;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:16px;align-items:center;font-size:.9rem}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--fg)}
+#theme{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:50%;width:36px;height:36px;cursor:pointer}
+.mono{font:400 .78rem "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--muted)}
+h1{font:600 clamp(2rem,6vw,3.2rem)/1.1 "Cormorant Garamond",serif;margin:12px 0 10px}
+h2{font:600 1.5rem "Cormorant Garamond",serif;margin:0 0 10px}
+.lead{max-width:720px;color:var(--muted);margin:0 0 24px}
+main{padding:36px 0 60px}
+.app{display:grid;gap:20px}
+@media(min-width:900px){.app{grid-template-columns:300px 1fr}}
+.panneau{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start}
+.panneau label{display:block;font-size:.88rem;margin:12px 0 2px}
+.panneau label span.val{float:right;font:400 .8rem "JetBrains Mono",monospace;color:var(--accent)}
+.panneau input[type=range]{width:100%;accent-color:var(--accent)}
+.panneau select{width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button.b{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;font:inherit;font-size:.9rem}
+button.b.plein{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.vues{display:grid;gap:16px}
+@media(min-width:700px){.vues.deux{grid-template-columns:1fr 1fr}}
+.vue{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.vue canvas{width:100%;display:block;border-radius:8px}
+.mesures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:4px}
+.mesure{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mesure .v{font:500 1.25rem "JetBrains Mono",monospace;color:var(--accent)}
+.note{font-size:.9rem;color:var(--muted);margin-top:14px}
+.note code,.panneau code{font:400 .82rem "JetBrains Mono",monospace}
+.grille{display:grid;gap:18px}@media(min-width:700px){.grille{grid-template-columns:repeat(2,1fr)}}
+.carte{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:border-color .15s}
+.carte:hover{border-color:var(--accent)}
+.carte h3{font:600 1.45rem "Cormorant Garamond",serif;margin:6px 0 8px}
+.carte p{margin:0;color:var(--muted);font-size:.95rem}
+footer{padding:30px 0;text-align:center;border-top:1px solid var(--line)}

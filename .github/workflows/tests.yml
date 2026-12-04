@@ -20,3 +20,14 @@ jobs:
             (cd "$p" && python -m pytest -q tests) || exit 1
             echo "::endgroup::"
           done
+
+  applications-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Laboratoire interactif (docs/apps)
+        run: node docs/apps/tests/verifier.js

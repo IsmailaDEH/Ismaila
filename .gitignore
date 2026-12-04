@@ -17,3 +17,4 @@ venv/
 
 # CV avec coordonnées personnelles (téléphone, adresse) : non publié
 cv-prive/
+node_modules/

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendule double · Laboratoire interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">Laboratoire interactif</a>
+  <nav><a href="index.html">Applications</a><a href="../index.html">Portfolio</a><button id="theme" aria-label="Changer de thème">☾</button></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="mono">APPLICATION 1 · SYSTÈMES DYNAMIQUES · RK4</div>
+  <h1>Pendule double et chaos</h1>
+  <p class="lead">Deux pendules doubles partent de conditions initiales qui ne diffèrent que de δθ₁. Leur écart croît comme e<sup>λt</sup> : c'est la sensibilité aux conditions initiales. Les équations de Lagrange sont intégrées par Runge-Kutta d'ordre 4, comme dans le <a href="https://github.com/IsmailaDEH/Ismaila/tree/main/projets/01-pendule-double-chaos">projet 01</a>.</p>
+  <div class="app">
+    <div class="panneau">
+      <h2>Paramètres</h2>
+      <label>θ₁ initial (°) <span class="val" id="v-t1"></span></label><input id="t1" type="range" min="-180" max="180" step="1" value="120">
+      <label>θ₂ initial (°) <span class="val" id="v-t2"></span></label><input id="t2" type="range" min="-180" max="180" step="1" value="-20">
+      <label>Écart δθ₁ = 10^k rad <span class="val" id="v-d"></span></label><input id="d" type="range" min="-10" max="-2" step="1" value="-6">
+      <label>Rapport des masses m₂/m₁ <span class="val" id="v-m"></span></label><input id="m" type="range" min="0.2" max="3" step="0.1" value="1">
+      <label>Pas de temps dt (ms) <span class="val" id="v-dt"></span></label><input id="dt" type="range" min="0.5" max="20" step="0.5" value="2">
+      <div class="boutons"><button class="b plein" id="go">Pause</button><button class="b" id="raz">Relancer</button></div>
+      <p class="note">Avec un petit angle (θ₁ ≈ 10°), le mouvement reste régulier et l'écart ne croît presque pas. Au-delà d'environ 90°, il devient chaotique.</p>
+    </div>
+    <div class="vues">
+      <div class="vues deux">
+        <div class="vue"><canvas id="anim"></canvas></div>
+        <div class="vue"><canvas id="ecart"></canvas></div>
+      </div>
+      <div class="mesures">
+        <div class="mesure"><div class="mono">TEMPS</div><div class="v" id="m-t">0</div></div>
+        <div class="mesure"><div class="mono">ÉCART |Δθ|</div><div class="v" id="m-e">—</div></div>
+        <div class="mesure"><div class="mono">λ ESTIMÉ (s⁻¹)</div><div class="v" id="m-l">—</div></div>
+        <div class="mesure"><div class="mono">DÉRIVE ÉNERGIE</div><div class="v" id="m-E">—</div></div>
+      </div>
+      <p class="note">λ est estimé par une régression de ln|Δθ| sur la phase de croissance exponentielle (avant saturation, quand |Δθ| &lt; 0,1 rad). Le projet Python donne λ ≈ 0,75 s⁻¹ pour θ₁ = 120°, θ₂ = −20°. La dérive relative de l'énergie mesure la précision du RK4 : divisez dt par 2 et elle baisse d'un facteur ~16.</p>
+    </div>
+  </div>
+</div></main>
+<footer class="mono">Ismaila Amadou Deh · <a href="https://github.com/IsmailaDEH/Ismaila">code source</a></footer>
+<script src="commun.js"></script>
+<script>
+const g = 9.81, l1 = 1, l2 = 1;
+let m1 = 1, m2 = 1;
+function f(x) {
+  const [t1, w1, t2, w2] = x, d = t1 - t2, den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+  const a1 = (-g * (2 * m1 + m2) * Math.sin(t1) - m2 * g * Math.sin(t1 - 2 * t2)
+    - 2 * Math.sin(d) * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * Math.cos(d))) / (l1 * den);
+  const a2 = (2 * Math.sin(d) * (w1 * w1 * l1 * (m1 + m2) + g * (m1 + m2) * Math.cos(t1)
+    + w2 * w2 * l2 * m2 * Math.cos(d))) / (l2 * den);
+  return [w1, a1, w2, a2];
+}
+function rk4(x, h) {
+  const ax = (a, k, s) => a.map((v, i) => v + s * k[i]);
+  const k1 = f(x), k2 = f(ax(x, k1, h / 2)), k3 = f(ax(x, k2, h / 2)), k4 = f(ax(x, k3, h));
+  return x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+}
+function energie([t1, w1, t2, w2]) {
+  const ec = 0.5 * m1 * (l1 * w1) ** 2 + 0.5 * m2 * ((l1 * w1) ** 2 + (l2 * w2) ** 2 + 2 * l1 * l2 * w1 * w2 * Math.cos(t1 - t2));
+  return ec - (m1 + m2) * g * l1 * Math.cos(t1) - m2 * g * l2 * Math.cos(t2);
+}
+const $ = (id) => document.getElementById(id);
+let A, B, t, E0, histT, histE, traceA, traceB, enMarche = true, dt;
+function lire() {
+  const t1 = +$('t1').value, t2 = +$('t2').value, k = +$('d').value;
+  m2 = +$('m').value; dt = +$('dt').value / 1000;
+  $('v-t1').textContent = t1 + '°'; $('v-t2').textContent = t2 + '°';
+  $('v-d').textContent = '1e' + k; $('v-m').textContent = m2.toFixed(1); $('v-dt').textContent = $('dt').value;
+  return { t1: t1 * Math.PI / 180, t2: t2 * Math.PI / 180, d: 10 ** k };
+}
+function relancer() {
+  const p = lire();
+  A = [p.t1, 0, p.t2, 0]; B = [p.t1 + p.d, 0, p.t2, 0];
+  t = 0; E0 = energie(A); histT = []; histE = []; traceA = []; traceB = [];
+}
+function ecartAngle(a, b) { return Math.hypot(a[0] - b[0], a[2] - b[2]); }
+function lyapunov() {
+  const xs = [], ys = [];
+  for (let i = 0; i < histT.length; i++) if (histE[i] < 0.1 && histE[i] > 0) { xs.push(histT[i]); ys.push(Math.log(histE[i])); }
+  if (xs.length < 20 || xs[xs.length - 1] - xs[0] < 2) return NaN;
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+  return sxy / sxx;
+}
+function dessinerPendules() {
+  const { ctx, w, h } = preparer($('anim'), 0.9);
+  ctx.clearRect(0, 0, w, h);
+  const s = Math.min(w, h) / 4.6, ox = w / 2, oy = h / 2;
+  const pos = (x) => { const x1 = ox + s * Math.sin(x[0]), y1 = oy + s * Math.cos(x[0]); return [x1, y1, x1 + s * Math.sin(x[2]), y1 + s * Math.cos(x[2])]; };
+  const coul = [couleur('--accent'), couleur('--accent2')];
+  [traceA, traceB].forEach((tr, k) => {
+    ctx.strokeStyle = coul[k]; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.beginPath();
+    tr.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  [A, B].forEach((x, k) => {
+    const [x1, y1, x2, y2] = pos(x);
+    ctx.strokeStyle = coul[k]; ctx.fillStyle = coul[k]; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x1, y1, 6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x2, y2, 7, 0, 7); ctx.fill();
+  });
+  ctx.fillStyle = couleur('--fg'); ctx.beginPath(); ctx.arc(ox, oy, 3, 0, 7); ctx.fill();
+  return pos;
+}
+function boucle() {
+  if (enMarche) {
+    const nPas = Math.max(1, Math.round(1 / 60 / dt));
+    for (let i = 0; i < nPas; i++) { A = rk4(A, dt); B = rk4(B, dt); t += dt; }
+    histT.push(t); histE.push(ecartAngle(A, B));
+    if (histT.length > 3000) { histT.shift(); histE.shift(); }
+  }
+  const pos = dessinerPendules();
+  if (enMarche) {
+    const pa = pos(A), pb = pos(B);
+    traceA.push([pa[2], pa[3]]); traceB.push([pb[2], pb[3]]);
+    if (traceA.length > 400) { traceA.shift(); traceB.shift(); }
+  }
+  tracer($('ecart'), [{ x: histT, y: histE, couleur: couleur('--accent'), label: '|Δθ|' }],
+    { logy: true, ymin: Math.min(1e-10, ...histE.filter((v) => v > 0)), ymax: 10, xlabel: 't (s)', ylabel: 'écart (rad)', ratio: 0.9 });
+  $('m-t').textContent = fmtNombre(t, 1) + ' s';
+  $('m-e').textContent = histE.length ? histE[histE.length - 1].toExponential(2) : '—';
+  $('m-l').textContent = fmtNombre(lyapunov(), 2);
+  $('m-E').textContent = Math.abs((energie(A) - E0) / E0).toExponential(1);
+  requestAnimationFrame(boucle);
+}
+['t1', 't2', 'd', 'm', 'dt'].forEach((id) => $(id).addEventListener('input', relancer));
+$('raz').onclick = relancer;
+$('go').onclick = () => { enMarche = !enMarche; $('go').textContent = enMarche ? 'Pause' : 'Lecture'; };
+relancer(); boucle();
+</script>
+</body>
+</html>

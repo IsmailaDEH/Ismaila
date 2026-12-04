@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbites et intégrateurs · Laboratoire interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">Laboratoire interactif</a>
+  <nav><a href="index.html">Applications</a><a href="../index.html">Portfolio</a><button id="theme" aria-label="Changer de thème">☾</button></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="mono">APPLICATION 3 · INTÉGRATION NUMÉRIQUE · EULER · RK4 · VERLET</div>
+  <h1>Orbites de Kepler : quel intégrateur choisir ?</h1>
+  <p class="lead">Une planète tourne autour du Soleil (unités : UA, année, GM = 4π²). Trois schémas intègrent la même orbite avec le même pas. Euler fait spiraler la planète vers l'extérieur. RK4 est très précis mais son énergie dérive lentement. Verlet, symplectique, a une erreur d'énergie bornée qui oscille sans dériver. Voir le <a href="https://github.com/IsmailaDEH/Ismaila/tree/main/projets/05-orbites-kepler-integrateurs">projet 05</a>.</p>
+  <div class="app">
+    <div class="panneau">
+      <h2>Paramètres</h2>
+      <label>Excentricité e <span class="val" id="v-e"></span></label><input id="e" type="range" min="0" max="0.9" step="0.01" value="0.6">
+      <label>Pas dt (années) = 10^k <span class="val" id="v-dt"></span></label><input id="dt" type="range" min="-3.5" max="-1.5" step="0.1" value="-2.3">
+      <label>Nombre d'orbites <span class="val" id="v-n"></span></label><input id="n" type="range" min="1" max="100" step="1" value="20">
+      <label><input type="checkbox" id="c-euler" checked> Euler explicite (ordre 1)</label>
+      <label><input type="checkbox" id="c-rk4" checked> Runge-Kutta 4 (ordre 4)</label>
+      <label><input type="checkbox" id="c-verlet" checked> Verlet-vitesse (ordre 2, symplectique)</label>
+      <p class="note">Le calcul se relance à chaque changement. Essayez e = 0,9 avec un grand pas : le passage au périhélie est le moment critique.</p>
+    </div>
+    <div class="vues">
+      <div class="vues deux">
+        <div class="vue"><canvas id="orbite"></canvas></div>
+        <div class="vue"><canvas id="energie"></canvas></div>
+      </div>
+      <div class="mesures" id="tableau"></div>
+      <p class="note">Erreur relative d'énergie |ΔE/E₀| en fin de simulation, et nombre d'évaluations de la force par pas : RK4 coûte 4 évaluations, Verlet 1 (la force du pas précédent est réutilisée).</p>
+    </div>
+  </div>
+</div></main>
+<footer class="mono">Ismaila Amadou Deh · <a href="https://github.com/IsmailaDEH/Ismaila">code source</a></footer>
+<script src="commun.js"></script>
+<script>
+const GM = 4 * Math.PI ** 2;
+const $ = (id) => document.getElementById(id);
+function acc(x, y) { const r3 = Math.pow(x * x + y * y, 1.5); return [-GM * x / r3, -GM * y / r3]; }
+const pas = {
+  Euler(s, h) { const a = acc(s[0], s[1]); return [s[0] + h * s[2], s[1] + h * s[3], s[2] + h * a[0], s[3] + h * a[1]]; },
+  RK4(s, h) {
+    const f = (u) => { const a = acc(u[0], u[1]); return [u[2], u[3], a[0], a[1]]; };
+    const ad = (u, k, c) => u.map((v, i) => v + c * k[i]);
+    const k1 = f(s), k2 = f(ad(s, k1, h / 2)), k3 = f(ad(s, k2, h / 2)), k4 = f(ad(s, k3, h));
+    return s.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  },
+  Verlet(s, h) {
+    const a = acc(s[0], s[1]);
+    const x = s[0] + h * s[2] + 0.5 * h * h * a[0], y = s[1] + h * s[3] + 0.5 * h * h * a[1];
+    const b = acc(x, y);
+    return [x, y, s[2] + 0.5 * h * (a[0] + b[0]), s[3] + 0.5 * h * (a[1] + b[1])];
+  },
+};
+const cout = { Euler: 1, RK4: 4, Verlet: 1 };
+const energie = (s) => 0.5 * (s[2] ** 2 + s[3] ** 2) - GM / Math.hypot(s[0], s[1]);
+function calculer() {
+  const e = +$('e').value, dt = 10 ** +$('dt').value, nOrb = +$('n').value;
+  $('v-e').textContent = fmtNombre(e, 2); $('v-dt').textContent = dt.toExponential(1); $('v-n').textContent = nOrb;
+  const rp = 1 - e, vp = Math.sqrt(GM * (1 + e) / rp), s0 = [rp, 0, 0, vp], E0 = energie(s0);
+  const nPas = Math.round(nOrb / dt), tous = Math.max(1, Math.floor(nPas / 4000));
+  const coul = { Euler: couleur('--accent2'), RK4: couleur('--accent'), Verlet: couleur('--accent3') };
+  const res = {};
+  for (const m of ['Euler', 'RK4', 'Verlet']) {
+    if (!$('c-' + m.toLowerCase()).checked) continue;
+    let s = s0.slice(); const X = [s[0]], Y = [s[1]], T = [0], dE = [1e-16];
+    for (let k = 1; k <= nPas; k++) {
+      s = pas[m](s, dt);
+      if (!Number.isFinite(s[0]) || Math.hypot(s[0], s[1]) > 50) break;
+      if (k % tous === 0) { X.push(s[0]); Y.push(s[1]); T.push(k * dt); dE.push(Math.max(Math.abs((energie(s) - E0) / E0), 1e-16)); }
+    }
+    res[m] = { X, Y, T, dE, coul: coul[m] };
+  }
+  // Orbite : repère orthonormé centré sur le foyer
+  const { ctx, w, h } = preparer($('orbite'), 0.9);
+  ctx.clearRect(0, 0, w, h);
+  const a = 1, b = Math.sqrt(1 - e * e), ech = Math.min(w / (2.6 * a), h / (2.6 * b + 0.4)), cx = w / 2 + e * ech, cy = h / 2;
+  ctx.strokeStyle = couleur('--line'); ctx.setLineDash([4, 4]); ctx.beginPath();
+  ctx.ellipse(cx - e * ech, cy, a * ech, b * ech, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  for (const m in res) {
+    const r = res[m]; ctx.strokeStyle = r.coul; ctx.lineWidth = 1.3; ctx.globalAlpha = 0.85; ctx.beginPath();
+    r.X.forEach((x, i) => { const px = cx + x * ech, py = cy - r.Y[i] * ech; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = '#e0a526'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill();
+  ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = couleur('--muted'); ctx.fillText('pointillés : orbite exacte', 10, h - 10);
+  tracer($('energie'), Object.entries(res).map(([m, r]) => ({ x: r.T, y: r.dE, couleur: r.coul, label: m, epaisseur: 1.2 })),
+    { logy: true, ymin: 1e-16, ymax: 10, xmin: 0, xmax: nOrb, xlabel: 't (années)', ylabel: '|ΔE / E₀|', ratio: 0.9 });
+  $('tableau').innerHTML = Object.entries(res).map(([m, r]) => {
+    const fin = r.T[r.T.length - 1] < nOrb - dt * tous * 1.5 ? ' (éjectée)' : '';
+    return `<div class="mesure"><div class="mono" style="color:${r.coul}">${m.toUpperCase()}</div><div class="v">${r.dE[r.dE.length - 1].toExponential(1)}${fin}</div><div class="mono">${cout[m] * nPas} évaluations</div></div>`;
+  }).join('');
+}
+document.querySelectorAll('input').forEach((el) => el.addEventListener('input', calculer));
+window.addEventListener('theme', calculer); window.addEventListener('resize', calculer);
+calculer();
+</script>
+</body>
+</html>

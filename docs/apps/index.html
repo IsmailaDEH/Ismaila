@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratoire interactif · Ismaila Amadou Deh</title>
+<meta name="description" content="Applications interactives de physique numérique : pendule double chaotique, modèle d'Ising, intégrateurs orbitaux, décohérence d'un qubit. Dans le navigateur, sans installation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">Laboratoire interactif</a>
+  <nav><a href="../index.html">Portfolio</a><a href="https://github.com/IsmailaDEH/Ismaila">GitHub</a><button id="theme" aria-label="Changer de thème">☾</button></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="mono">ISMAILA AMADOU DEH · APPLICATIONS DE PHYSIQUE NUMÉRIQUE</div>
+  <h1>Laboratoire interactif</h1>
+  <p class="lead">Quatre simulations de mon portfolio, réécrites pour tourner en direct dans le navigateur, sans installation. Chaque application reprend les équations et les algorithmes du projet Python correspondant (RK4, Metropolis, Verlet, équations de Bloch issues de Lindblad) et affiche une grandeur de contrôle : une solution exacte ou une loi de conservation.</p>
+  <div class="grille">
+    <a class="carte" href="pendule.html">
+      <div class="mono">01 · SYSTÈMES DYNAMIQUES</div><h3>Pendule double et chaos</h3>
+      <p>Deux trajectoires presque identiques divergent exponentiellement. L'exposant de Lyapunov est estimé en direct et l'énergie sert de contrôle de précision du RK4.</p>
+    </a>
+    <a class="carte" href="ising.html">
+      <div class="mono">02 · PHYSIQUE STATISTIQUE</div><h3>Modèle d'Ising 2D</h3>
+      <p>Metropolis sur un réseau jusqu'à 256 × 256 : domaines, transition de phase à T<sub>c</sub> ≈ 2,269, courbe m(T) comparée à la solution exacte d'Onsager.</p>
+    </a>
+    <a class="carte" href="orbites.html">
+      <div class="mono">05 · INTÉGRATION NUMÉRIQUE</div><h3>Orbites et intégrateurs</h3>
+      <p>Euler, RK4 et Verlet sur la même orbite de Kepler : spirale, dérive séculaire ou erreur bornée. On y voit pourquoi les intégrateurs symplectiques dominent en dynamique moléculaire.</p>
+    </a>
+    <a class="carte" href="qubit.html">
+      <div class="mono">11 · QUBITS · LINDBLAD</div><h3>Décohérence d'un qubit</h3>
+      <p>Protocoles Rabi, Ramsey et T₁ sur la sphère de Bloch, avec bruit de projection et ajustement de T₁ sur les mesures simulées.</p>
+    </a>
+  </div>
+  <p class="note">Code source : <a href="https://github.com/IsmailaDEH/Ismaila/tree/main/docs/apps">docs/apps</a>. JavaScript sans dépendance externe ; les versions Python testées se trouvent dans <a href="https://github.com/IsmailaDEH/Ismaila/tree/main/projets">projets/</a>.</p>
+</div></main>
+<footer class="mono">© 2026 Ismaila Amadou Deh · Licence MIT</footer>
+<script src="commun.js"></script>
+</body>
+</html>
