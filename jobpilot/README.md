@@ -7,14 +7,48 @@ Site local qui :
 4. **compile en PDF via LaTeX** un CV une colonne, une page, au texte extractible par les ATS, et une lettre ;
 5. **envoie par email** (SMTP) **après ta validation**, ou te renvoie vers le portail quand l'offre n'a pas d'adresse ; suivi de toutes les candidatures.
 
-## Installation
+## Installation et lancement
 
+> **Important** : JobPilot est sur la branche `claude/funny-fermi-sqg1sd`, pas encore sur `main`.
+> Télécharger le ZIP de `main` ne contient pas le dossier `jobpilot`.
+
+**1. Récupérer le code**
 ```bash
+git clone https://github.com/IsmailaDEH/Ismaila.git
+cd Ismaila
+git checkout claude/funny-fermi-sqg1sd
 cd jobpilot
-pip install -r requirements.txt
-sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-lang-french lmodern
-uvicorn app:app --reload        # puis http://127.0.0.1:8000
 ```
+(Sans git : sur GitHub, choisis la branche `claude/funny-fermi-sqg1sd` dans le menu des branches, puis *Code → Download ZIP*.)
+
+**2. Installer Python 3.10+ et les dépendances** (dans un environnement virtuel)
+```bash
+python -m venv .venv
+# Windows :   .venv\Scripts\activate
+# macOS/Linux : source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**3. Installer LaTeX** (pour les PDF)
+- Windows : [MiKTeX](https://miktex.org/download) (accepter l'installation automatique des paquets manquants)
+- macOS : `brew install --cask mactex-no-gui` (ou MacTeX)
+- Linux : `sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-lang-french lmodern`
+
+**4. Lancer**
+```bash
+python app.py
+```
+Le navigateur s'ouvre sur http://127.0.0.1:8000. Le script prévient si LaTeX manque.
+
+### Dépannage
+| Symptôme | Cause / solution |
+|---|---|
+| `Internal Server Error` sur chaque page, `get_logger() takes 1 positional argument` | `opentelemetry-api` 1.46 incompatible : `pip install -r requirements.txt` (versions fixées) |
+| `No module named ...` | l'environnement virtuel n'est pas activé, ou `pip install -r requirements.txt` non fait |
+| `No such file or directory: jobpilot` | tu es sur `main` : `git checkout claude/funny-fermi-sqg1sd` |
+| `Échec LaTeX` / `pdflatex introuvable` | installer LaTeX (étape 3) puis rouvrir le terminal |
+| `address already in use` | un autre programme utilise le port 8000 : `JOBPILOT_PORT=8001 python app.py` |
+| `python` introuvable (Windows) | utiliser `py app.py`, ou installer Python depuis python.org en cochant « Add to PATH » |
 
 ## Configuration (variables d'environnement, rien de privé dans le dépôt)
 

@@ -1,4 +1,4 @@
-"""JobPilot : serveur web. Lancer :  uvicorn app:app --reload  puis http://127.0.0.1:8000"""
+"""JobPilot : serveur web. Lancer :  python app.py   (ou : uvicorn app:app --reload)  puis http://127.0.0.1:8000"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -136,3 +136,30 @@ def pdf(aid: int, quoi: str):
 @app.post("/api/autopilote")
 def autopilote(a: AutoIn):
     return pipeline.autopilot(a.requete, a.sources, a.score_min, a.max_preparees, a.envoi_auto)
+
+
+def _verifier_prerequis() -> None:
+    import shutil
+    import sys
+    if sys.version_info < (3, 10):
+        sys.exit(f"Python 3.10 ou plus requis (tu as {sys.version.split()[0]}).")
+    if not (shutil.which("pdflatex") or shutil.which("tectonic")):
+        print("ATTENTION : pdflatex introuvable. Le site démarre, mais la génération des PDF échouera.\n"
+              "  Windows : installe MiKTeX (miktex.org), puis redémarre le terminal.\n"
+              "  macOS   : installe MacTeX (tug.org/mactex) ou « brew install --cask mactex-no-gui ».\n"
+              "  Linux   : sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-lang-french lmodern\n")
+
+
+if __name__ == "__main__":
+    import os
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    os.chdir(ROOT)
+    _verifier_prerequis()
+    port = int(os.environ.get("JOBPILOT_PORT", "8000"))
+    print(f"JobPilot démarre sur http://127.0.0.1:{port}  (Ctrl+C pour arrêter)")
+    threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
+    uvicorn.run(app, host="127.0.0.1", port=port)
