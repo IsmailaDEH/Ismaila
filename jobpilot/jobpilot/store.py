@@ -20,6 +20,10 @@ CREATE TABLE IF NOT EXISTS candidatures (
   email_objet TEXT, email_corps TEXT, destinataire TEXT, creee_le TEXT, envoyee_le TEXT, note TEXT);
 """
 # statut : brouillon -> pret (PDF générés, à valider) -> envoyee | a_soumettre (portail web) | ecartee
+#          puis, après envoi : relancee -> entretien | refus
+STATUTS = ["pret", "envoyee", "a_soumettre", "relancee", "entretien", "refus", "ecartee"]
+MIGRATIONS = {"candidatures": {"relance_le": "TEXT"}}  # colonnes ajoutées après la v1
+RELANCE_JOURS = int(os.environ.get("JOBPILOT_RELANCE_JOURS", "10"))
 
 
 def now() -> str:
@@ -32,6 +36,11 @@ def db():
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    for table, cols in MIGRATIONS.items():  # bases créées par une version antérieure
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col, typ in cols.items():
+            if col not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     try:
         yield con
         con.commit()
@@ -98,7 +107,7 @@ def get_application(aid: int) -> dict:
 def list_applications() -> list[dict]:
     with db() as con:
         rows = con.execute("""SELECT c.id, c.offre_id, c.statut, c.mode, c.ats_avant, c.ats_apres, c.destinataire,
-                                     c.creee_le, c.envoyee_le, o.titre, o.entreprise, o.url
+                                     c.creee_le, c.envoyee_le, c.relance_le, c.note, o.titre, o.entreprise, o.url
                               FROM candidatures c JOIN offres o ON o.id=c.offre_id ORDER BY c.id DESC""").fetchall()
     out = []
     for r in rows:
@@ -113,3 +122,37 @@ def sent_today() -> int:
     with db() as con:
         return con.execute("SELECT COUNT(*) FROM candidatures WHERE statut='envoyee' AND envoyee_le >= ?",
                            (now()[:10],)).fetchone()[0]
+
+
+def delete_offer(oid: int) -> None:
+    """Supprime une offre et ses candidatures (les PDF restent sur le disque)."""
+    with db() as con:
+        con.execute("DELETE FROM candidatures WHERE offre_id=?", (oid,))
+        con.execute("DELETE FROM offres WHERE id=?", (oid,))
+
+
+def due_followups(days: int | None = None) -> list[dict]:
+    """Candidatures envoyées depuis plus de `days` jours, sans relance ni réponse."""
+    from datetime import timedelta
+    limit = (datetime.now(timezone.utc) - timedelta(days=days or RELANCE_JOURS)).isoformat(timespec="seconds")
+    with db() as con:
+        return [dict(r) for r in con.execute(
+            """SELECT c.id, c.envoyee_le, c.destinataire, o.titre, o.entreprise FROM candidatures c
+               JOIN offres o ON o.id=c.offre_id
+               WHERE c.statut='envoyee' AND c.envoyee_le IS NOT NULL AND c.envoyee_le <= ? ORDER BY c.envoyee_le""",
+            (limit,))]
+
+
+def stats() -> dict:
+    with db() as con:
+        par_statut = dict(con.execute("""SELECT statut, COUNT(*) FROM candidatures c
+            WHERE c.id = (SELECT MAX(id) FROM candidatures WHERE offre_id=c.offre_id) GROUP BY statut""").fetchall())
+        n_offres = con.execute("SELECT COUNT(*) FROM offres").fetchone()[0]
+        ats = con.execute("SELECT ats_avant, ats_apres FROM candidatures WHERE ats_apres IS NOT NULL").fetchall()
+    gains = [json.loads(b)["score"] - json.loads(a)["score"] for a, b in ats if a and b]
+    envoyees = sum(par_statut.get(k, 0) for k in ("envoyee", "relancee", "entretien", "refus"))
+    return {"offres": n_offres, "par_statut": par_statut, "envoyees": envoyees,
+            "entretiens": par_statut.get("entretien", 0),
+            "taux_reponse": round(100 * (par_statut.get("entretien", 0) + par_statut.get("refus", 0)) / envoyees) if envoyees else None,
+            "gain_ats_moyen": round(sum(gains) / len(gains)) if gains else None,
+            "a_relancer": len(due_followups())}

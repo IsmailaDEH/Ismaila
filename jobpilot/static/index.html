@@ -5,184 +5,379 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobPilot</title>
 <style>
-:root{--bg:#f7f6f3;--card:#fff;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e1da;--accent:#1f4e79;--ok:#2e7d4f;--warn:#a1661b;--bad:#a33}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1c1b19;--fg:#ece9e2;--muted:#9a958b;--line:#2e2c28;--accent:#8db8e0;--ok:#6fbf8e;--warn:#d9a35a;--bad:#e07a7a}}
+:root{--bg:#f7f6f3;--card:#fff;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e1da;--accent:#1f4e79;--accent-bg:#e8eff6;--ok:#2e7d4f;--warn:#9a5d12;--bad:#a33}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1c1b19;--fg:#ece9e2;--muted:#9a958b;--line:#2e2c28;--accent:#8db8e0;--accent-bg:#1f2a35;--ok:#6fbf8e;--warn:#d9a35a;--bad:#e07a7a}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
-h1{margin:0;font-size:20px}.muted{color:var(--muted)}.small{font-size:13px}
-nav{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
-nav button{background:none;border:0;padding:12px 14px;color:var(--muted);cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:20px}h3{margin:0 0 10px}h4{margin:14px 0 6px;font-size:14px}
+.muted{color:var(--muted)}.small{font-size:13px}
+nav{display:flex;gap:2px;padding:0 24px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;padding:12px 14px;color:var(--muted);cursor:pointer;font:inherit;border-bottom:2px solid transparent;white-space:nowrap}
 nav button.on{color:var(--fg);border-color:var(--accent)}
+nav .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
 main{padding:20px 24px;max-width:1150px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
-textarea{min-height:120px}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+textarea{min-height:90px;resize:vertical}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font:inherit}
-.btn.sec{background:none;color:var(--accent);border:1px solid var(--accent)}.btn:disabled{opacity:.5}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:7px 13px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block;margin:2px 0}
+.btn.sec{background:none;color:var(--accent);border:1px solid var(--accent)}.btn.danger{background:none;color:var(--bad);border:1px solid var(--bad)}
+.btn.mini{padding:2px 8px;font-size:13px}.btn:disabled{opacity:.45;cursor:default}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
-.s-pret{color:var(--warn)}.s-envoyee{color:var(--ok)}.s-a_soumettre{color:var(--accent)}.s-ecartee,.s-refus{color:var(--bad)}
-.score{font-variant-numeric:tabular-nums;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid currentColor}
+.s-pret{color:var(--warn)}.s-envoyee,.s-relancee,.s-entretien{color:var(--ok)}.s-a_soumettre{color:var(--accent)}.s-ecartee,.s-refus{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
 pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:7px;max-height:340px;overflow:auto;font-size:13px}
-.hide{display:none}.chips span{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:5px;background:var(--bg);font-size:12px}
-#toast{position:fixed;bottom:16px;right:16px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;max-width:420px}
+.hide{display:none!important}.chips span{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:5px;background:var(--bg);font-size:12px;border:1px solid var(--line)}
+.chips.ok span{border-color:var(--ok)}.chips.bad span{border-color:var(--bad)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--muted)}
+.proj{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:var(--bg)}
+.proj .head{display:flex;gap:6px;align-items:center}.proj .head select{flex:1}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--accent)}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;max-width:440px;z-index:9}
+.steps{counter-reset:s;padding-left:0;list-style:none}.steps li{counter-increment:s;margin:6px 0;padding-left:30px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:12px;text-align:center;line-height:20px}
 </style>
 </head>
 <body>
-<header><h1>JobPilot</h1><span class="muted" id="etat">…</span></header>
+<header><h1>JobPilot</h1><span class="muted small" id="etat">…</span></header>
 <nav>
-  <button data-tab="recherche" class="on">1 · Trouver des offres</button>
-  <button data-tab="offres">2 · Offres</button>
-  <button data-tab="candidatures">3 · Candidatures</button>
+  <button data-tab="tableau" class="on">Tableau de bord</button>
+  <button data-tab="recherche">Trouver des offres</button>
+  <button data-tab="offres">Offres</button>
+  <button data-tab="candidatures">Candidatures <span id="badge" class="badge hide"></span></button>
+  <button data-tab="profil">Profil</button>
 </nav>
 <main>
-<section id="recherche">
+<!-- ============================== TABLEAU DE BORD -->
+<section id="tableau">
+  <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-top:16px"><h3>À faire</h3><div id="afaire"></div></div>
+  <div class="card"><h3>Comment ça marche</h3>
+    <ol class="steps small">
+      <li><b>Trouver des offres</b> : recherche automatique ou offre collée à la main.</li>
+      <li><b>Offres</b> : regarde l'analyse ATS (mots-clés couverts / manquants), puis « Adapter CV + lettre ».</li>
+      <li><b>Candidatures</b> : relis, <b>modifie</b> le texte si besoin (les PDF sont régénérés), puis envoie ou dépose sur le portail.</li>
+      <li>Après envoi : marque les réponses (entretien / refus) ; une <b>relance</b> est proposée au bout de 10 jours sans réponse.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== RECHERCHE -->
+<section id="recherche" class="hide">
   <div class="card">
-    <h3 style="margin-top:0">Recherche automatique</h3>
+    <h3>Recherche automatique</h3>
     <div class="row">
-      <div><label>Mots-clés</label><input id="q" value="quantum"></div>
+      <div><label>Mots-clés</label><input id="q" list="q-suggest" value="quantum"><datalist id="q-suggest"></datalist></div>
       <div><label>Lieu (Adzuna)</label><input id="lieu" placeholder="Paris, Grenoble…"></div>
-      <div><label>Pertinence minimale (%)</label><input id="smin" type="number" value="30"></div>
+      <div><label>Pertinence minimale (%)</label><input id="smin" type="number" value="30" min="0" max="100"></div>
     </div>
     <label>Sources</label>
-    <div class="small"><label style="display:inline"><input type="checkbox" class="src" value="remotive" checked style="width:auto"> Remotive</label> ·
-      <label style="display:inline"><input type="checkbox" class="src" value="arbeitnow" checked style="width:auto"> Arbeitnow</label> ·
-      <label style="display:inline"><input type="checkbox" class="src" value="adzuna" checked style="width:auto"> Adzuna (clé)</label> ·
-      <label style="display:inline"><input type="checkbox" class="src" value="france_travail" checked style="width:auto"> France Travail (clé)</label></div>
+    <div class="small" id="srcs"></div>
     <p><button class="btn" onclick="chercher()">Chercher</button>
        <button class="btn sec" onclick="autopilote()">Autopilote : chercher + préparer les 5 meilleures</button></p>
     <div id="res-recherche" class="small"></div>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">Ajouter une offre à la main</h3>
-    <p class="small muted">Pour les stages de labo (ABG, EURAXESS, sites de laboratoires, LinkedIn) : colle le texte de l'offre.</p>
+    <h3>Ajouter une offre à la main</h3>
+    <p class="small muted" style="margin-top:0">Pour les stages de labo (ABG, EURAXESS, sites de laboratoires, LinkedIn, Lever…) : colle le texte complet de l'offre.</p>
     <div class="row">
-      <div><label>Intitulé</label><input id="m-titre"></div>
+      <div><label>Intitulé *</label><input id="m-titre"></div>
       <div><label>Organisme / labo</label><input id="m-ent"></div>
       <div><label>Lieu</label><input id="m-lieu"></div>
     </div>
     <div class="row">
-      <div><label>URL</label><input id="m-url"></div>
-      <div><label>Email de contact (si connu)</label><input id="m-mail"></div>
+      <div><label>URL</label><input id="m-url" type="url"></div>
+      <div><label>Email de contact (si connu)</label><input id="m-mail" type="email"></div>
     </div>
-    <label>Texte de l'offre</label><textarea id="m-desc"></textarea>
-    <p><button class="btn" onclick="ajouter()">Ajouter</button></p>
+    <label>Texte de l'offre *</label><textarea id="m-desc" style="min-height:160px"></textarea>
+    <p><button class="btn" onclick="ajouter()">Ajouter et analyser</button></p>
   </div>
 </section>
 
+<!-- ============================== OFFRES -->
 <section id="offres" class="hide">
-  <div class="card"><table><thead><tr><th>Pert.</th><th>Offre</th><th>Contact</th><th>Statut</th><th></th></tr></thead><tbody id="t-offres"></tbody></table></div>
+  <div class="card">
+    <div class="row" style="align-items:end"><div><label>Filtrer</label><input id="f-offres" placeholder="titre, organisme, lieu…" oninput="rendreOffres()"></div>
+    <div><label>Afficher</label><select id="f-statut" onchange="rendreOffres()"><option value="">toutes</option><option value="nouvelle">sans candidature</option><option value="avec">avec candidature</option></select></div></div>
+    <table><thead><tr><th>Pert.</th><th>Offre</th><th>Contact</th><th>Statut</th><th></th></tr></thead><tbody id="t-offres"></tbody></table>
+  </div>
   <div class="card hide" id="detail-offre"></div>
 </section>
 
+<!-- ============================== CANDIDATURES -->
 <section id="candidatures" class="hide">
-  <div class="card"><table><thead><tr><th>#</th><th>Offre</th><th>ATS avant → après</th><th>Statut</th><th>Fichiers</th><th></th></tr></thead><tbody id="t-cand"></tbody></table></div>
+  <div class="card"><table><thead><tr><th>#</th><th>Offre</th><th>ATS</th><th>Statut</th><th>Fichiers</th><th></th></tr></thead><tbody id="t-cand"></tbody></table></div>
   <div class="card hide" id="detail-cand"></div>
+</section>
+
+<!-- ============================== PROFIL -->
+<section id="profil" class="hide">
+  <div class="card">
+    <h3>Profil maître</h3>
+    <p class="small muted" style="margin-top:0">Seule source de vérité : l'IA réordonne et reformule ces éléments, elle n'ajoute rien qui n'y figure pas.
+      Ajoute ici tout nouveau projet, compétence ou expérience (avec ses chiffres exacts). Champs <code>*_en</code> : version anglaise.
+      L'email et le téléphone se règlent par les variables <code>JOBPILOT_EMAIL</code> et <code>JOBPILOT_PHONE</code>.</p>
+    <textarea id="profil-yaml" class="mono" style="min-height:520px" spellcheck="false"></textarea>
+    <p><button class="btn" onclick="sauverProfil()">Enregistrer</button> <button class="btn sec" onclick="chargerProfil()">Annuler les modifications</button>
+       <span id="profil-msg" class="small"></span></p>
+  </div>
 </section>
 </main>
 <div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function api(path, body){
-  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  const j = await r.json(); if(!r.ok) throw new Error(j.detail || r.statusText); return j;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIB = {pret:'à valider', envoyee:'envoyée', a_soumettre:'à déposer (portail)', relancee:'relancée', entretien:'entretien', refus:'refus', ecartee:'écartée', brouillon:'brouillon'};
+const pill = s => s ? `<span class="pill s-${s}">${LIB[s]||s}</span>` : '';
+let OFFRES = [], PROJETS = [], ETAT = {};
+
+async function api(path, body, method){
+  const opt = body === undefined && !method ? {} : {method: method || 'POST', headers:{'Content-Type':'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : r.statusText);
+  return j;
 }
-function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none', 5000); }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
-  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== b.dataset.tab));
-  if(b.dataset.tab==='offres') chargerOffres(); if(b.dataset.tab==='candidatures') chargerCand();
-});
+function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', 6000); }
+async function occupe(btn, fn){ const txt = btn?.textContent; if(btn){btn.disabled=true; btn.textContent='…';} try{ return await fn(); } catch(e){ toast(e.message); } finally{ if(btn){btn.disabled=false; btn.textContent=txt;} } }
+
+function onglet(nom){
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab===nom));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== nom));
+  ({tableau:chargerTableau, offres:chargerOffres, candidatures:chargerCand, profil:chargerProfil})[nom]?.();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => onglet(b.dataset.tab));
+
 async function etat(){
-  const e = await api('/api/etat');
-  $('#etat').textContent = `${e.nom} · IA : ${e.claude ? 'API Claude' : 'manuel / heuristique'} · SMTP : ${e.smtp ? 'configuré' : 'non configuré'} · envois aujourd'hui ${e.envoyees_aujourdhui}/${e.plafond}`;
+  ETAT = await api('/api/etat');
+  $('#etat').textContent = `${ETAT.nom} · IA : ${ETAT.claude ? 'API Claude' : 'manuel / sans IA'} · email : ${ETAT.smtp ? 'configuré' : 'non configuré'} · envois aujourd'hui ${ETAT.envoyees_aujourdhui}/${ETAT.plafond}`;
+  $('#q-suggest').innerHTML = ETAT.requetes.map(r => `<option value="${esc(r)}">`).join('');
+  const src = [['remotive','Remotive'],['arbeitnow','Arbeitnow'],['adzuna','Adzuna (clé)'],['france_travail','France Travail (clé)']];
+  $('#srcs').innerHTML = src.map(([v,l]) => `<label style="display:inline;margin-right:12px"><input type="checkbox" class="src" value="${v}" checked style="width:auto"> ${l}</label>`).join('');
 }
+
+/* ---------------- Tableau de bord */
+async function chargerTableau(){
+  const t = await api('/api/tableau');
+  const ps = t.par_statut || {};
+  const k = [[t.offres,'offres suivies'],[ps.pret||0,'à valider'],[ps.a_soumettre||0,'à déposer sur un portail'],[t.envoyees,'envoyées'],[t.entretiens,'entretiens'],
+             [t.taux_reponse==null?'–':t.taux_reponse+' %','taux de réponse'],[t.gain_ats_moyen==null?'–':'+'+t.gain_ats_moyen+' pts','gain ATS moyen']];
+  $('#kpis').innerHTML = k.map(([v,l]) => `<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const b = $('#badge'); const n = (ps.pret||0) + t.relances.length; b.textContent = n; b.classList.toggle('hide', !n);
+  const items = [];
+  t.relances.forEach(r => items.push(`<li>Relancer <b>${esc(r.titre)}</b> (${esc(r.entreprise)}), envoyée le ${esc(r.envoyee_le.slice(0,10))} — <a href="#" onclick="ouvrirCand(${r.id});return false">ouvrir</a></li>`));
+  if(ps.pret) items.push(`<li>${ps.pret} candidature(s) à relire et valider — <a href="#" onclick="onglet('candidatures');return false">voir</a></li>`);
+  if(ps.a_soumettre) items.push(`<li>${ps.a_soumettre} candidature(s) à déposer sur le portail de l'employeur — <a href="#" onclick="onglet('candidatures');return false">voir</a></li>`);
+  if(!t.offres) items.push(`<li>Commence par <a href="#" onclick="onglet('recherche');return false">trouver ou coller une offre</a>.</li>`);
+  $('#afaire').innerHTML = items.length ? `<ul class="small" style="margin:0;padding-left:18px">${items.join('')}</ul>` : '<p class="muted small">Rien en attente.</p>';
+}
+
+/* ---------------- Recherche */
 const sources = () => [...document.querySelectorAll('.src:checked')].map(x => x.value);
 async function chercher(){
   $('#res-recherche').textContent = 'Recherche…';
   try{
     const r = await api('/api/recherche', {requete:$('#q').value, sources:sources(), lieu:$('#lieu').value, score_min:+$('#smin').value});
     const err = Object.entries(r.erreurs).map(([k,v]) => `<div class="muted">${esc(k)} : ${esc(v)}</div>`).join('');
-    $('#res-recherche').innerHTML = `<p>${r.trouvees} offres trouvées, ${r.retenues.length} retenues.</p>${err}`;
+    $('#res-recherche').innerHTML = `<p>${r.trouvees} offres trouvées, <b>${r.retenues.length} retenues</b>${r.retenues.length ? ` — <a href="#" onclick="onglet('offres');return false">voir les offres</a>` : ''}.</p>${err}`;
   }catch(e){ $('#res-recherche').textContent = e.message; }
 }
 async function autopilote(){
-  $('#res-recherche').textContent = 'Autopilote en cours (recherche + adaptation + PDF)…';
+  $('#res-recherche').textContent = 'Autopilote en cours (recherche + adaptation + PDF), cela peut prendre quelques minutes…';
   try{
     const r = await api('/api/autopilote', {requete:$('#q').value, sources:sources(), lieu:$('#lieu').value, score_min:+$('#smin').value});
-    $('#res-recherche').innerHTML = `<p>${r.trouvees} trouvées · ${r.retenues.length} retenues · ${r.preparees.length} candidatures préparées (onglet 3 pour valider).</p>`;
+    $('#res-recherche').innerHTML = `<p>${r.trouvees} trouvées · ${r.retenues.length} retenues · ${r.preparees.length} candidatures préparées — <a href="#" onclick="onglet('candidatures');return false">les valider</a>.</p>`;
   }catch(e){ $('#res-recherche').textContent = e.message; }
 }
 async function ajouter(){
+  if(!$('#m-titre').value.trim() || !$('#m-desc').value.trim()) return toast("L'intitulé et le texte de l'offre sont obligatoires");
   try{
     const r = await api('/api/offres', {titre:$('#m-titre').value, entreprise:$('#m-ent').value, lieu:$('#m-lieu').value,
       url:$('#m-url').value, contact_email:$('#m-mail').value, description:$('#m-desc').value});
-    toast('Offre ajoutée (#'+r.id+')'); document.querySelector('[data-tab=offres]').click(); voirOffre(r.id);
+    ['#m-titre','#m-ent','#m-lieu','#m-url','#m-mail','#m-desc'].forEach(s => $(s).value='');
+    onglet('offres'); voirOffre(r.id);
   }catch(e){ toast(e.message); }
 }
-async function chargerOffres(){
-  const l = await api('/api/offres');
-  $('#t-offres').innerHTML = l.map(o => `<tr><td class="score">${o.pertinence}%</td>
+
+/* ---------------- Offres */
+async function chargerOffres(){ OFFRES = await api('/api/offres'); rendreOffres(); }
+function rendreOffres(){
+  const f = $('#f-offres').value.toLowerCase(), st = $('#f-statut').value;
+  const l = OFFRES.filter(o => (o.titre+' '+o.entreprise+' '+o.lieu).toLowerCase().includes(f) && (!st || (st==='nouvelle' ? !o.statut : !!o.statut)));
+  $('#t-offres').innerHTML = l.map(o => `<tr><td class="num">${o.pertinence}%<div class="bar"><i style="width:${o.pertinence}%"></i></div></td>
     <td><b>${esc(o.titre)}</b><br><span class="muted small">${esc(o.entreprise)} · ${esc(o.lieu)} · ${esc(o.source)}</span></td>
-    <td class="small">${esc(o.contact_email) || '<span class="muted">portail</span>'}</td>
-    <td>${o.statut ? `<span class="pill s-${o.statut}">${o.statut}</span>` : ''}</td>
-    <td><button class="btn sec" onclick="voirOffre(${o.id})">Ouvrir</button></td></tr>`).join('') || '<tr><td colspan=5 class="muted">Aucune offre.</td></tr>';
+    <td class="small">${esc(o.contact_email) || '<span class="muted">portail</span>'}</td><td>${pill(o.statut)}</td>
+    <td><button class="btn sec mini" onclick="voirOffre(${o.id})">Ouvrir</button></td></tr>`).join('')
+    || `<tr><td colspan=5 class="empty">${OFFRES.length ? 'Aucune offre ne correspond au filtre.' : 'Aucune offre : va dans « Trouver des offres ».'}</td></tr>`;
 }
 async function voirOffre(id){
-  const o = await api('/api/offres/'+id); const d = $('#detail-offre'); d.classList.remove('hide');
-  d.innerHTML = `<h3 style="margin-top:0">${esc(o.titre)}</h3><p class="muted">${esc(o.entreprise)} · ${esc(o.lieu)} · <a href="${esc(o.url)}" target="_blank">offre</a></p>
-    <pre>${esc(o.description)}</pre>
-    <p><button class="btn" onclick="preparer(${id},'auto')">Adapter CV + lettre (automatique)</button>
-       <button class="btn sec" onclick="preparer(${id},'heuristique')">Sans IA</button>
+  const [o, a] = await Promise.all([api('/api/offres/'+id), api(`/api/offres/${id}/analyse`)]);
+  const d = $('#detail-offre'); d.classList.remove('hide');
+  d.innerHTML = `<h3>${esc(o.titre)}</h3><p class="muted" style="margin-top:0">${esc(o.entreprise)} · ${esc(o.lieu)}${o.url ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">voir l'offre</a>` : ''} · pertinence <b>${a.pertinence}%</b></p>
+    <h4>Ce que l'ATS va chercher</h4>
+    <div class="row"><div><label>Déjà dans ton profil</label><div class="chips ok">${a.couverts_par_profil.map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div>
+    <div><label>Absents de ton profil (ne seront pas inventés)</label><div class="chips bad">${a.absents_du_profil.map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div></div>
+    <h4>Générer la candidature</h4>
+    <p><button class="btn" onclick="occupe(this,()=>preparer(${id},'auto'))">Adapter CV + lettre${ETAT.claude ? ' (Claude)' : ' (sans IA)'}</button>
        <button class="btn sec" onclick="copierPrompt(${id})">Copier le prompt pour claude.ai</button></p>
-    <label>Mode manuel : colle ici le JSON renvoyé par claude.ai</label><textarea id="collee-${id}"></textarea>
-    <p><button class="btn sec" onclick="preparerColle(${id})">Générer à partir du JSON collé</button></p>`;
+    <details><summary class="small">Mode manuel : coller la réponse JSON de claude.ai</summary>
+      <textarea id="collee-${id}" class="mono"></textarea>
+      <p><button class="btn sec" onclick="occupe(this,()=>preparerColle(${id}))">Générer à partir du JSON collé</button></p></details>
+    <details><summary class="small">Texte de l'offre</summary><pre>${esc(o.description)}</pre></details>
+    <p><button class="btn danger mini" onclick="supprimerOffre(${id})">Supprimer cette offre</button></p>`;
   d.scrollIntoView({behavior:'smooth'});
 }
-async function copierPrompt(id){ const r = await api(`/api/offres/${id}/prompt`); await navigator.clipboard.writeText(r.prompt); toast('Prompt copié : colle-le dans claude.ai'); }
-async function preparer(id, mode){ toast('Génération en cours…'); try{ const r = await api(`/api/offres/${id}/preparer`, {mode}); finiPrep(r);}catch(e){toast(e.message);} }
-async function preparerColle(id){ try{ const r = await api(`/api/offres/${id}/preparer`, {reponse_collee: $('#collee-'+id).value}); finiPrep(r);}catch(e){toast(e.message);} }
-function finiPrep(r){ toast(`Prêt : ATS ${r.ats_avant}% → ${r.ats_apres}%`); document.querySelector('[data-tab=candidatures]').click(); voirCand(r.candidature); }
+async function supprimerOffre(id){
+  if(!confirm('Supprimer cette offre et ses candidatures ?')) return;
+  await api('/api/offres/'+id, undefined, 'DELETE'); $('#detail-offre').classList.add('hide'); chargerOffres(); toast('Offre supprimée');
+}
+async function copierPrompt(id){
+  const r = await api(`/api/offres/${id}/prompt`);
+  try{ await navigator.clipboard.writeText(r.prompt); toast('Prompt copié : colle-le dans claude.ai, puis recolle la réponse ici'); }
+  catch{ const t = $('#collee-'+id); t.closest('details').open = true; t.value = r.prompt; t.select(); toast('Copie automatique impossible : le prompt est sélectionné, fais Ctrl+C'); }
+}
+async function preparer(id, mode){ toast('Génération en cours…'); const r = await api(`/api/offres/${id}/preparer`, {mode}); finiPrep(r); }
+async function preparerColle(id){ const r = await api(`/api/offres/${id}/preparer`, {reponse_collee: $('#collee-'+id).value}); finiPrep(r); }
+function finiPrep(r){ toast(`Prêt : ATS ${r.ats_avant}% → ${r.ats_apres}%. Relis et modifie avant d'envoyer.`); ouvrirCand(r.candidature); }
+
+/* ---------------- Candidatures */
+function ouvrirCand(id){ onglet('candidatures'); voirCand(id); }
 async function chargerCand(){
   const l = await api('/api/candidatures');
   $('#t-cand').innerHTML = l.map(a => `<tr><td>${a.id}</td><td><b>${esc(a.titre)}</b><br><span class="muted small">${esc(a.entreprise)} · ${esc(a.mode)}</span></td>
-    <td class="score">${a.ats_avant ?? '–'}% → ${a.ats_apres ?? '–'}%</td><td><span class="pill s-${a.statut}">${a.statut}</span></td>
+    <td class="num small">${a.ats_avant ?? '–'} → ${a.ats_apres ?? '–'} %</td><td>${pill(a.statut)}</td>
     <td class="small"><a href="/api/candidatures/${a.id}/cv.pdf" target="_blank">CV</a> · <a href="/api/candidatures/${a.id}/lettre.pdf" target="_blank">Lettre</a></td>
-    <td><button class="btn sec" onclick="voirCand(${a.id})">Valider</button></td></tr>`).join('') || '<tr><td colspan=6 class="muted">Aucune candidature.</td></tr>';
+    <td><button class="btn sec mini" onclick="voirCand(${a.id})">Ouvrir</button></td></tr>`).join('')
+    || '<tr><td colspan=6 class="empty">Aucune candidature : ouvre une offre et clique « Adapter CV + lettre ».</td></tr>';
+  chargerTableau();
 }
+const ENVOYEE = s => ['envoyee','relancee','entretien','refus'].includes(s);
 async function voirCand(id){
-  const a = await api('/api/candidatures/'+id); const d = $('#detail-cand'); d.classList.remove('hide');
-  const c = a.contenu, ap = a.ats_apres || {};
-  d.innerHTML = `<h3 style="margin-top:0">#${id} · ${esc(a.titre)} <span class="pill s-${a.statut}">${a.statut}</span></h3>
-    <p class="muted">${esc(a.entreprise)} · <a href="${esc(a.url)}" target="_blank">offre</a> · ATS ${a.ats_avant?.score}% → <b>${ap.score}%</b></p>
-    <div class="row"><div><label>Mots-clés présents</label><div class="chips">${(ap.presents||[]).map(k=>`<span>${esc(k)}</span>`).join('')}</div></div>
-    <div><label>Manquants mais dans ton profil (à faire remonter)</label><div class="chips">${(ap.manquants_justifiables||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div>
-    <div><label>Exigences non couvertes (ne pas inventer)</label><div class="chips">${(c.points_faibles||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div></div>
-    <p><a class="btn sec" href="/api/candidatures/${id}/cv.pdf" target="_blank">Voir le CV</a> <a class="btn sec" href="/api/candidatures/${id}/lettre.pdf" target="_blank">Voir la lettre</a></p>
-    <label>Destinataire</label><input id="dest-${id}" value="${esc(a.destinataire || a.contact_email || '')}" placeholder="email du recruteur (sinon : dépôt sur le portail)">
-    <p><button class="btn sec" onclick="apercu(${id})">Aperçu de l'email</button>
-       <button class="btn" onclick="envoyer(${id})" ${a.statut==='envoyee'?'disabled':''}>Valider et envoyer</button>
-       <button class="btn sec" onclick="statut(${id},'a_soumettre')">Je dépose sur le portail</button>
-       <button class="btn sec" onclick="statut(${id},'envoyee')">Marquer envoyée</button>
-       <button class="btn sec" onclick="statut(${id},'ecartee')">Écarter</button></p>
-    <div id="ap-${id}"></div>`;
+  const [a, p] = await Promise.all([api('/api/candidatures/'+id), PROJETS.length ? null : api('/api/profil')]);
+  if(p) PROJETS = p.projets;
+  const d = $('#detail-cand'); d.classList.remove('hide');
+  const c = a.contenu, ap = a.ats_apres || {}, verrou = ENVOYEE(a.statut);
+  const ts = Date.now();
+  d.innerHTML = `<h3>#${id} · ${esc(a.titre)} ${pill(a.statut)}</h3>
+    <p class="muted" style="margin-top:0">${esc(a.entreprise)}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">offre</a>` : ''} · ATS ${a.ats_avant?.score ?? '–'}% → <b>${ap.score ?? '–'}%</b>${a.envoyee_le ? ` · envoyée le ${esc(a.envoyee_le.slice(0,10))}` : ''}</p>
+    <div class="row"><div><label>Mots-clés présents dans le CV</label><div class="chips ok">${(ap.presents||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div>
+    <div><label>Dans ton profil, pas encore dans ce CV</label><div class="chips">${(ap.manquants_justifiables||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div>
+    <div><label>Exigences non couvertes (ne pas inventer)</label><div class="chips bad">${(c.points_faibles||[]).map(k=>`<span>${esc(k)}</span>`).join('')||'—'}</div></div></div>
+    <p><a class="btn sec" href="/api/candidatures/${id}/cv.pdf?t=${ts}" target="_blank">Voir le CV (PDF)</a> <a class="btn sec" href="/api/candidatures/${id}/lettre.pdf?t=${ts}" target="_blank">Voir la lettre (PDF)</a></p>
+
+    <details ${verrou ? '' : 'open'} id="edit-${id}"><summary><b>Modifier le contenu</b>${verrou ? ' <span class="muted small">(verrouillé : déjà envoyée)</span>' : ''}</summary>
+      <fieldset ${verrou ? 'disabled' : ''} style="border:0;padding:0;margin:0">
+      <div class="row"><div><label>Titre du CV</label><input data-k="titre_cv" value="${esc(c.titre_cv)}"></div>
+        <div style="max-width:120px"><label>Langue</label><select data-k="langue"><option value="fr" ${c.langue==='fr'?'selected':''}>français</option><option value="en" ${c.langue==='en'?'selected':''}>anglais</option></select></div></div>
+      <label>Accroche (profil)</label><textarea data-k="accroche">${esc(c.accroche)}</textarea>
+      <label>Compétences — une ligne par groupe : <code>Groupe : item, item, item</code></label>
+      <textarea data-k="competences" class="mono">${esc(c.competences.map(g => g.groupe+' : '+g.items.join(', ')).join('\n'))}</textarea>
+      <label>Projets (ordre = ordre dans le CV)</label><div id="projs-${id}"></div>
+      <button class="btn sec mini" type="button" onclick="ajoutProjet(${id})">+ Ajouter un projet du profil</button>
+      <h4>Lettre de motivation</h4>
+      <div class="row"><div><label>Objet</label><input data-k="l_objet" value="${esc(c.lettre.objet)}"></div><div><label>Appel</label><input data-k="l_dest" value="${esc(c.lettre.destinataire)}"></div></div>
+      <label>Paragraphes (séparés par une ligne vide) — <span id="mots-${id}"></span></label>
+      <textarea data-k="l_par" style="min-height:260px" oninput="compteMots(${id})">${esc(c.lettre.paragraphes.join('\n\n'))}</textarea>
+      <label>Formule de politesse</label><input data-k="l_form" value="${esc(c.lettre.formule)}">
+      <h4>Email d'accompagnement</h4>
+      <label>Objet</label><input data-k="e_objet" value="${esc(c.email.objet)}">
+      <label>Corps (la signature est ajoutée automatiquement)</label><textarea data-k="e_corps">${esc(c.email.corps)}</textarea>
+      <p><button class="btn" type="button" onclick="occupe(this,()=>enregistrer(${id}))">Enregistrer et régénérer les PDF</button></p>
+      </fieldset>
+    </details>
+
+    <h4>Envoi</h4>
+    <label>Destinataire</label><input id="dest-${id}" type="email" value="${esc(a.destinataire || a.contact_email || '')}" placeholder="email du recruteur (sinon : dépôt sur le portail)" ${verrou?'disabled':''}>
+    <p>${verrou ? '' : `<button class="btn sec" onclick="apercu(${id})">Aperçu de l'email</button>
+       <button class="btn" onclick="occupe(this,()=>envoyer(${id}))" ${ETAT.smtp?'':'title="Configure SMTP_USER / SMTP_PASSWORD pour envoyer"'}>Valider et envoyer</button>`}
+       ${a.statut==='envoyee' ? `<button class="btn" onclick="relance(${id}, false)">Préparer une relance</button>` : ''}</p>
+    <div id="ap-${id}"></div>
+    <h4>Suivi</h4>
+    <p class="small">Statut : ${['pret','a_soumettre','envoyee','entretien','refus','ecartee'].map(s => `<button class="btn ${a.statut===s?'':'sec'} mini" onclick="statut(${id},'${s}')">${LIB[s]}</button>`).join(' ')}</p>
+    <label>Notes (contact, date d'entretien, questions…)</label><textarea id="note-${id}" style="min-height:60px">${esc(a.note||'')}</textarea>
+    <p><button class="btn sec mini" onclick="sauverNote(${id})">Enregistrer la note</button></p>`;
+  rendreProjets(id, c.projets);
+  compteMots(id);
   d.scrollIntoView({behavior:'smooth'});
+}
+function compteMots(id){
+  const t = document.querySelector(`#edit-${id} [data-k=l_par]`); if(!t) return;
+  const n = t.value.split(/\s+/).filter(Boolean).length; const e = $('#mots-'+id);
+  e.textContent = `${n} mots`; e.style.color = (n < 220 || n > 380) ? 'var(--warn)' : 'var(--ok)';
+}
+function rendreProjets(id, projets){
+  const en = document.querySelector(`#edit-${id} [data-k=langue]`)?.value === 'en';
+  const opts = sel => PROJETS.map(p => `<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(en ? p.titre_en : p.titre)}</option>`).join('');
+  $('#projs-'+id).innerHTML = projets.map((p,i) => `<div class="proj" data-i="${i}"><div class="head">
+      <select class="p-id">${opts(p.id)}</select>
+      <button class="btn sec mini" type="button" onclick="bougerProjet(${id},${i},-1)" ${i?'':'disabled'} aria-label="monter">↑</button>
+      <button class="btn sec mini" type="button" onclick="bougerProjet(${id},${i},1)" ${i<projets.length-1?'':'disabled'} aria-label="descendre">↓</button>
+      <button class="btn danger mini" type="button" onclick="retirerProjet(${id},${i})" aria-label="retirer">✕</button></div>
+      <textarea class="p-puce" style="min-height:56px;margin-top:6px">${esc(p.puce)}</textarea></div>`).join('');
+}
+const lireProjets = id => [...document.querySelectorAll(`#projs-${id} .proj`)].map(e => ({id: e.querySelector('.p-id').value, puce: e.querySelector('.p-puce').value.trim()}));
+function bougerProjet(id, i, d){ const l = lireProjets(id); [l[i], l[i+d]] = [l[i+d], l[i]]; rendreProjets(id, l); }
+function retirerProjet(id, i){ const l = lireProjets(id); l.splice(i,1); rendreProjets(id, l); }
+function ajoutProjet(id){
+  const l = lireProjets(id); const libre = PROJETS.find(p => !l.some(x => x.id === p.id));
+  if(!libre) return toast('Tous les projets du profil sont déjà dans le CV');
+  l.push({id: libre.id, puce: libre.puce}); rendreProjets(id, l);
+}
+async function enregistrer(id){
+  const a = await api('/api/candidatures/'+id); const c = a.contenu;
+  const v = k => document.querySelector(`#edit-${id} [data-k=${k}]`).value;
+  const comp = v('competences').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [g, ...r] = l.split(':'); return {groupe: g.trim(), items: r.join(':').split(',').map(x => x.trim()).filter(Boolean)}; }).filter(g => g.items.length);
+  const projets = lireProjets(id).filter(p => p.puce);
+  if(!projets.length) throw new Error('Il faut au moins un projet');
+  const nouveau = {...c, titre_cv: v('titre_cv'), langue: v('langue'), accroche: v('accroche'), competences: comp, projets,
+    lettre: {destinataire: v('l_dest'), objet: v('l_objet'), formule: v('l_form'), paragraphes: v('l_par').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean)},
+    email: {objet: v('e_objet'), corps: v('e_corps')}};
+  const r = await api(`/api/candidatures/${id}/contenu`, nouveau, 'PUT');
+  toast(`PDF régénérés · ATS ${r.ats_apres}%`); voirCand(id); chargerCand();
 }
 async function apercu(id){
   const r = await api(`/api/candidatures/${id}/envoyer`, {confirmer:false, destinataire:$('#dest-'+id).value || null});
-  $('#ap-'+id).innerHTML = r.apercu ? `<pre>À : ${esc(r.apercu.a)}\nObjet : ${esc(r.apercu.objet)}\nPJ : ${esc(r.apercu.pieces_jointes.join(', '))}\n\n${esc(r.apercu.corps)}</pre>` : `<p>${esc(r.raison)} — <a href="${esc(r.url)}" target="_blank">ouvrir le portail</a></p>`;
+  $('#ap-'+id).innerHTML = r.apercu ? `<pre>À : ${esc(r.apercu.a)}\nObjet : ${esc(r.apercu.objet)}\nPièces jointes : ${esc(r.apercu.pieces_jointes.join(', '))}\n\n${esc(r.apercu.corps)}</pre>`
+    : `<p class="small">${esc(r.raison)}${r.url ? ` — <a href="${esc(r.url)}" target="_blank" rel="noopener">ouvrir le portail</a>, puis clique « à déposer (portail) » puis « envoyée » une fois fait.` : ''}</p>`;
+  if(!r.apercu){ voirCand(id); }
 }
 async function envoyer(id){
   const dest = $('#dest-'+id).value; if(!dest){ return apercu(id); }
+  if(!ETAT.smtp) throw new Error("Envoi impossible : configure SMTP_USER et SMTP_PASSWORD (voir README), ou envoie toi-même et marque « envoyée »");
   if(!confirm(`Envoyer la candidature à ${dest} ?`)) return;
-  try{ const r = await api(`/api/candidatures/${id}/envoyer`, {confirmer:true, destinataire:dest}); toast(r.envoye ? 'Envoyée ✔' : r.raison); voirCand(id); chargerCand(); etat(); }
-  catch(e){ toast(e.message); }
+  const r = await api(`/api/candidatures/${id}/envoyer`, {confirmer:true, destinataire:dest});
+  toast(r.envoye ? 'Envoyée ✔' : r.raison); voirCand(id); chargerCand(); etat();
+}
+async function relance(id, confirmer){
+  if(confirmer && !confirm('Envoyer la relance ?')) return;
+  try{
+    const r = await api(`/api/candidatures/${id}/relance`, {confirmer});
+    if(r.envoye){ toast('Relance envoyée ✔'); voirCand(id); chargerCand(); return; }
+    $('#ap-'+id).innerHTML = r.apercu ? `<pre>À : ${esc(r.apercu.a)}\nObjet : ${esc(r.apercu.objet)}\n\n${esc(r.apercu.corps)}</pre>
+      <p>${ETAT.smtp ? `<button class="btn" onclick="relance(${id}, true)">Envoyer la relance</button>` : '<span class="small muted">Copie ce texte dans ta messagerie (SMTP non configuré), puis marque la candidature.</span>'}</p>` : `<p class="small">${esc(r.raison)}</p>`;
+  }catch(e){ toast(e.message); }
 }
 async function statut(id, s){ await api(`/api/candidatures/${id}/statut/${s}`, {}); voirCand(id); chargerCand(); }
-etat();
+async function sauverNote(id){ await api(`/api/candidatures/${id}/note`, {note: $('#note-'+id).value}); toast('Note enregistrée'); }
+
+/* ---------------- Profil */
+async function chargerProfil(){ const p = await api('/api/profil'); $('#profil-yaml').value = p.yaml; PROJETS = p.projets; $('#profil-msg').textContent = ''; }
+async function sauverProfil(){
+  const m = $('#profil-msg');
+  try{ const r = await api('/api/profil', {yaml: $('#profil-yaml').value}, 'PUT'); PROJETS = [];
+       m.style.color='var(--ok)'; m.textContent = `Enregistré (ancienne version gardée en .bak). Pertinence de ${r.offres_recalculees} offre(s) recalculée.`; etat(); }
+  catch(e){ m.style.color='var(--bad)'; m.textContent = e.message; }
+}
+document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey) && e.key==='s' && !$('#profil').classList.contains('hide')){ e.preventDefault(); sauverProfil(); } });
+
+etat().then(chargerTableau);
 </script>
 </body>
 </html>

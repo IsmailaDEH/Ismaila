@@ -63,27 +63,27 @@ projets:
   - id: ion
     titre: "Ion piégé : bandes latérales et refroidissement laser"
     titre_en: "Trapped ion: motional sidebands and laser cooling"
-    tags: [ions piégés, trapped ions, qubit, refroidissement laser, laser cooling, Lindblad, Lamb-Dicke, liouvillien, phonons, systèmes quantiques ouverts, optique quantique]
+    tags: [ions piégés, trapped ions, qubit, refroidissement laser, laser cooling, Lindblad, Lamb-Dicke, liouvillien, phonons, systèmes quantiques ouverts, optique quantique, trapped ions, laser cooling, open quantum systems, master equation, sideband cooling]
     puce: "Couplage qubit optique / mouvement d'un ion piégé (Lamb-Dicke), spectre porteuse et bandes latérales, thermométrie rouge/bleu (n = 1,002 pour 1), refroidissement par bande latérale : limite à 1,7 % des équations de taux."
   - id: cat
     titre: "Simulateur de qubit de chat (qubit bosonique)"
     titre_en: "Cat qubit simulator (bosonic qubit)"
-    tags: [qubit de chat, cat qubit, Kerr, Wigner, cavité micro-onde, circuit QED, qubit bosonique, correction d'erreurs, bit-flip, oscillateur, cavité, supraconducteur, Lindblad, information quantique]
+    tags: [qubit de chat, cat qubit, Kerr, Wigner, cavité micro-onde, circuit QED, qubit bosonique, correction d'erreurs, bit-flip, oscillateur, cavité, supraconducteur, Lindblad, information quantique, cat qubits, bosonic qubits, master equation, Liouvillian, bit-flip suppression]
     puce: "États chats et fonction de Wigner exacte, porte Z sur un chat de Kerr (fidélité 99,91 % à 99,98 %), chat dissipatif à deux photons : temps de bit-flip multiplié par 5,6 x 10^5 de |α|^2 = 1 à 6 (spectre du liouvillien par secteurs de parité)."
   - id: lindblad
     titre: "Décohérence d'un qubit (équation de Lindblad)"
     titre_en: "Qubit decoherence (Lindblad master equation)"
-    tags: [qubit, décohérence, Lindblad, T1, T2, Ramsey, Rabi, systèmes quantiques ouverts, RK4, ajustement, information quantique]
+    tags: [qubit, décohérence, Lindblad, T1, T2, Ramsey, Rabi, systèmes quantiques ouverts, RK4, ajustement, information quantique, master equation, open quantum systems, qubit decoherence, parameter estimation]
     puce: "Solveur de Lindblad (RK4) écrit à la main ; protocoles T1, Ramsey et Rabi simulés avec bruit de projection puis ajustés : T2 = 17,14 +/- 0,09 microsecondes."
   - id: hubbard
     titre: "Modèle de Hubbard : transition de Mott par diagonalisation exacte"
     titre_en: "Hubbard model: Mott transition by exact diagonalisation"
-    tags: [Hubbard, électrons corrélés, matière condensée, diagonalisation exacte, Lanczos, Mott, fermions, magnétisme, Heisenberg]
+    tags: [Hubbard, électrons corrélés, matière condensée, diagonalisation exacte, Lanczos, Mott, fermions, magnétisme, Heisenberg, exact diagonalization, strongly correlated electrons, condensed matter]
     puce: "Diagonalisation exacte jusqu'à 63 504 états (Lanczos, signes fermioniques) : Bethe ansatz à 1,7 %, super-échange J = 4t^2/U retrouvé à 0,2 %."
   - id: kmc
     titre: "Croissance épitaxiale par Monte-Carlo cinétique"
     titre_en: "Epitaxial growth by kinetic Monte Carlo"
-    tags: [Monte-Carlo cinétique, KMC, BKL, épitaxie, croissance cristalline, couches minces, nucléation, matériaux, physique statistique]
+    tags: [Monte-Carlo cinétique, KMC, BKL, épitaxie, croissance cristalline, couches minces, nucléation, matériaux, physique statistique, kinetic Monte Carlo, thin film growth, materials science]
     puce: "Algorithme BKL sans rejet sur réseau 160 x 160 : loi de nucléation N ~ (D/F)^-chi avec chi = 0,313 (théorie 1/3)."
   - id: bell
     titre: "Inégalités de Bell–CHSH"
@@ -93,12 +93,12 @@ projets:
   - id: md
     titre: "Dynamique moléculaire de l'argon (Lennard-Jones)"
     titre_en: "Molecular dynamics of argon (Lennard-Jones)"
-    tags: [dynamique moléculaire, Verlet, Lennard-Jones, simulation atomistique, physique statistique, diffusion, matériaux]
+    tags: [dynamique moléculaire, Verlet, Lennard-Jones, simulation atomistique, physique statistique, diffusion, matériaux, molecular dynamics, atomistic simulation]
     puce: "256 atomes, Verlet-vitesse, viriel : phases solide/liquide/gaz, D = 3,5 x 10^-5 cm^2/s, Maxwell-Boltzmann vérifiée."
   - id: gp
     titre: "Potentiel interatomique appris et quantification d'incertitude"
     titre_en: "Learned interatomic potential with uncertainty quantification"
-    tags: [machine learning, apprentissage automatique, processus gaussien, incertitude, UQ, apprentissage actif, potentiel interatomique, Bayésien]
+    tags: [machine learning, apprentissage automatique, processus gaussien, incertitude, UQ, apprentissage actif, potentiel interatomique, Bayésien, surrogate models, Gaussian processes, uncertainty quantification, active learning]
     puce: "Processus gaussien codé de zéro (noyau RBF, vraisemblance marginale, Cholesky) entraîné sur 14 énergies bruitées : r_e(H2) = 0,7400 +/- 0,0021 Å, incertitude propagée par tirages a posteriori ; apprentissage actif : -34 % d'erreur. Limite identifiée : avec peu de données, l'intervalle à 95 % ne couvre que 85 % de la vraie courbe (calibration)."
   - id: ising
     titre: "Modèle d'Ising 2D par Monte-Carlo"
@@ -108,7 +108,7 @@ projets:
   - id: sindy
     titre: "Découverte automatique d'équations (SINDy)"
     titre_en: "Automatic equation discovery (SINDy)"
-    tags: [SINDy, machine learning, régression creuse, systèmes dynamiques, Lorenz, data science]
+    tags: [SINDy, machine learning, régression creuse, systèmes dynamiques, Lorenz, data science, data-driven modelling, sparse regression, system identification]
     puce: "Régression creuse STLSQ codée de zéro : équations de Lorenz retrouvées à 0,13 % avec 1 % de bruit."
   - id: numerique
     titre: "Méthodes numériques (chaleur, orbites, pendule double)"

@@ -59,15 +59,27 @@ def strip_accents(s: str) -> str:
 
 def _contains(text_n: str, term: str) -> bool:
     # « master-equation » = « master equation » ; accents ignorés
-    t = re.escape(strip_accents(term).replace("-", " "))
+    t = strip_accents(term).replace("-", " ")
+    if len(t) > 4 and t[-1] in "sx" and t[-2] not in "su":  # pluriel : « qubits » = « qubit »
+        t = t[:-1]
+    t = re.escape(t) + (r"[sx]?" if len(t) >= 4 and t[-1:].isalpha() else "")
     return re.search(rf"(?<![\w+]){t}(?![\w+])", strip_accents(text_n).replace("-", " ")) is not None
+
+
+def _key(term: str) -> str:
+    """Forme canonique pour dédoublonner « cat qubit » / « cat-qubits »."""
+    w = strip_accents(term).replace("-", " ").split()
+    return " ".join(x[:-1] if len(x) > 4 and x[-1] in "sx" and x[-2] not in "su" else x for x in w)
 
 
 def extract_keywords(offer_text: str, top: int = 25) -> list[str]:
     """Mots-clés d'une offre : expressions techniques connues + termes fréquents/techniques."""
     t = norm(offer_text)
     t = re.sub(r"\S+@\S+|https?://\S+|www\.\S+", " ", t)  # emails et URL ne sont pas des compétences
-    found: list[str] = [p for p in PHRASES if _contains(t, p)]
+    found: list[str] = []
+    for p in PHRASES:
+        if _contains(t, p) and _key(p) not in {_key(f) for f in found}:
+            found.append(p)
     tokens = re.findall(r"[a-zà-ÿ+#][a-zà-ÿ0-9+#\-]{1,}", t)
     counts = Counter(w for w in tokens if w not in STOP and len(w) > 2 and not w.isdigit())
     scored = []
@@ -80,7 +92,7 @@ def extract_keywords(offer_text: str, top: int = 25) -> list[str]:
     for _, w in scored:
         if len(found) >= top:
             break
-        if not any(w in f.split() for f in found):
+        if not any(_key(w) in _key(f).split() for f in found):
             found.append(w)
     return found[:top]
 

@@ -5,7 +5,17 @@ Site local qui :
 2. **mesure la pertinence** de chaque offre pour ton profil et l'**analyse ATS** (mots-clés présents / à faire remonter / absents du profil) ;
 3. **adapte le CV et la lettre** avec Claude (ou sans IA), à partir d'un profil maître unique : l'IA réordonne et reformule, **elle n'invente rien** (garde-fou dans le prompt et dans le code) ;
 4. **compile en PDF via LaTeX** un CV une colonne, une page, au texte extractible par les ATS, et une lettre ;
-5. **envoie par email** (SMTP) **après ta validation**, ou te renvoie vers le portail quand l'offre n'a pas d'adresse ; suivi de toutes les candidatures.
+5. **envoie par email** (SMTP) **après ta validation**, ou te renvoie vers le portail quand l'offre n'a pas d'adresse ;
+6. **suit tes candidatures** : tableau de bord, statuts (envoyée, entretien, refus…), notes, **relance proposée après 10 jours** sans réponse.
+
+### Les onglets
+| Onglet | Ce qu'on y fait |
+|---|---|
+| Tableau de bord | chiffres clés, liste « à faire » (candidatures à valider, à déposer, relances dues) |
+| Trouver des offres | recherche automatique, autopilote, ou offre collée à la main |
+| Offres | filtre, **analyse ATS avant génération** (mots-clés couverts / absents de ton profil), génération, suppression |
+| Candidatures | **modifier le CV, la lettre et l'email** (accroche, compétences, projets réordonnables, paragraphes, compteur de mots) puis régénérer les PDF ; envoi ; relance ; statut ; notes |
+| Profil | modifier ton profil maître (YAML validé, sauvegarde `.bak`, pertinence des offres recalculée) |
 
 ## Installation et lancement
 
@@ -61,6 +71,20 @@ Le navigateur s'ouvre sur http://127.0.0.1:8000. Le script prévient si LaTeX ma
 | `FT_CLIENT_ID`, `FT_CLIENT_SECRET` | API officielle France Travail (francetravail.io) |
 | `JOBPILOT_MAX_PAR_JOUR` | plafond d'envois quotidiens (défaut 10) |
 | `JOBPILOT_AUTO_SEND=1` | autorise l'envoi automatique par l'autopilote (désactivé par défaut) |
+| `JOBPILOT_RELANCE_JOURS` | délai avant de proposer une relance (défaut 10) |
+| `JOBPILOT_PASSWORD` | protège tout le site par un mot de passe (**obligatoire** pour le mettre en ligne) |
+| `JOBPILOT_HOST`, `JOBPILOT_PORT` (ou `PORT`) | adresse d'écoute ; hors `127.0.0.1`, le site refuse de démarrer sans mot de passe |
+| `JOBPILOT_DB`, `JOBPILOT_SORTIES` | emplacement de la base et des PDF (à mettre sur un disque persistant en ligne) |
+
+## Mettre le site en ligne (lien public)
+
+Le `Dockerfile` contient tout (Python, LaTeX). Sur un hébergeur qui accepte Docker (Render, Railway, Fly.io…) :
+1. crée un service web à partir de ce dépôt, dossier `jobpilot/`, branche `claude/funny-fermi-sqg1sd` ;
+2. définis les variables `JOBPILOT_PASSWORD` (obligatoire), `JOBPILOT_EMAIL`, `SMTP_USER`, `SMTP_PASSWORD`, éventuellement `ANTHROPIC_API_KEY` — **dans l'interface de l'hébergeur, jamais dans le dépôt** ;
+3. monte un **disque persistant sur `/data`** (base et PDF) : sans lui, tout est effacé à chaque redémarrage ;
+4. ouvre le lien donné par l'hébergeur ; le navigateur demande le mot de passe (identifiant : n'importe lequel).
+
+En local, sans Docker : `python app.py` suffit (voir plus haut).
 
 ## Sécurité des envois
 - Par défaut **rien ne part sans un clic « Valider et envoyer »** et une confirmation.
