@@ -389,3 +389,249 @@ h1 b {
     transform: none;
   }
 }
+.band {
+  padding-block: clamp(3.2rem, 6.1vw, 5.6rem);
+}
+.tint,
+.demo {
+  background: var(--pale);
+}
+.band p:not(.label, .stack),
+dd {
+  font-size: clamp(1rem, 1.3vw, 1.13rem);
+  max-width: 64ch;
+}
+.band p + p {
+  margin-top: 1rem;
+}
+.label + h2 {
+  margin-top: clamp(1.35rem, 2.1vw, 2rem);
+}
+.split,
+.list-section,
+.project {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+.split h2 {
+  font-size: clamp(2.15rem, 3.55vw, 3.22rem);
+  max-width: 25ch;
+}
+.split h2 + p {
+  margin-top: 1.55rem;
+}
+.singlet {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 555px;
+}
+.figure-link {
+  text-align: center;
+}
+.inline,
+summary {
+  display: inline-flex;
+  font-weight: 650;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  min-height: 44px;
+  margin-top: 1.15rem;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+details[open] summary::after {
+  content: '−';
+}
+summary:hover {
+  color: var(--gold);
+}
+details p {
+  margin-block: 1rem;
+}
+#projects h2 {
+  margin-bottom: 2rem;
+}
+article,
+.row,
+.list-section + .list-section {
+  border-top: 1px solid var(--line);
+}
+article:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.project-title {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+  padding-block: 1.45rem;
+  letter-spacing: inherit;
+  font-size: clamp(1.48rem, 2.7vw, 2.5rem);
+}
+.project-title span:last-child {
+  font-family: Arial, sans-serif;
+  font-weight: 300;
+  font-size: 1.5rem;
+}
+.topic {
+  display: none;
+}
+.problem {
+  color: var(--ink);
+  font-weight: 620;
+  font-size: clamp(1.12rem, 1.46vw, 1.33rem) !important;
+  margin: 0 0 1.8rem;
+  line-height: 1.42;
+  letter-spacing: -0.02em;
+}
+.stack,
+.slider span {
+  font: 500 0.9rem/1.6 var(--mono);
+}
+.stack {
+  margin-block: 1.5rem !important;
+}
+.project {
+  padding-bottom: 2.5rem;
+}
+.project .button,
+footer .button {
+  width: fit-content;
+}
+.demo {
+  padding: clamp(1rem, 2.25vw, 2rem);
+  border-radius: 8px;
+  min-width: 0;
+}
+.demo svg {
+  width: 100%;
+  margin: 1rem auto;
+  max-height: 300px;
+}
+.demo svg text {
+  font: 500 17px var(--mono);
+  fill: currentColor;
+}
+.ising-link p {
+  margin-top: 1rem;
+}
+figcaption {
+  font-size: 0.94rem;
+  color: var(--body);
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+.slider {
+  display: grid;
+  grid-template-columns: minmax(1.7rem, auto) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.slider span {
+  min-width: 3.3rem;
+  text-align: right;
+}
+input[type='range'] {
+  accent-color: var(--ink);
+  cursor: pointer;
+  height: 44px;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.list-section {
+  align-items: start;
+}
+.row {
+  display: grid;
+  gap: 0.6rem;
+  padding-block: 1.6rem;
+}
+.row h3 {
+  font-size: clamp(1.6rem, 2.15vw, 2rem);
+  margin-bottom: 0.55rem;
+}
+.row .label {
+  margin-top: 0.25rem;
+}
+footer {
+  background: var(--ink);
+  color: var(--paper);
+}
+footer .label,
+footer a:hover {
+  color: #ebc17d;
+}
+footer p {
+  color: #e1e9ed;
+  margin-block: 1.25rem;
+}
+footer .band {
+  padding-bottom: 2rem;
+}
+footer .button {
+  border-color: #b1bfcc;
+  color: white;
+}
+footer .cv {
+  min-height: 54px;
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  margin-top: 4rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid #53677d;
+}
+@media (min-width: 650px) {
+  .row {
+    grid-template-columns: 8.5rem 1fr;
+  }
+  .project-title {
+    grid-template-columns: 3rem 1fr 27% 2rem;
+    padding-block: 2rem;
+  }
+  .topic {
+    display: block;
+    color: var(--body);
+    font:
+      500 1rem 'DM Sans Variable',
+      sans-serif;
+    letter-spacing: 0;
+  }
+}
+@media (min-width: 850px) {
+  .split {
+    grid-template-columns: 1.06fr 1fr;
+    gap: 6%;
+  }
+  .project {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 6%;
+    padding: 0 0 3.5rem 3.45rem;
+  }
+  .list-section {
+    grid-template-columns: 30% 1fr;
+  }
+  .row:first-child {
+    border-top: none;
+    padding-top: 0.45rem;
+  }
+  .row:last-child {
+    padding-bottom: 0;
+  }
+}

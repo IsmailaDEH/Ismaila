@@ -1,3 +1,5 @@
+import { Research, Profile, Contact } from './profile'
+import { Projects } from './projects'
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
@@ -28,7 +30,11 @@ function App() {
       <Header lang={lang} switchLang={switchLang} />
       <main id="content">
         <Hero fr={fr} />
+        <Research fr={fr} />
+        <Projects fr={fr} />
+        <Profile fr={fr} />
       </main>
+      <Contact fr={fr} />
     </>
   )
 }
