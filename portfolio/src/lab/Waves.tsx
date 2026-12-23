@@ -20,8 +20,8 @@ export function Wave({ fr }: Props) {
       }
       explain={
         fr
-          ? 'Le sommet du paquet se déplace à la vitesse de groupe. Sa densité s’étale même dans le vide, car ses composantes de différentes impulsions ont des vitesses différentes.'
-          : 'The peak moves at the group velocity. Even in free space the packet spreads because its momentum components travel at different speeds.'
+          ? 'Faites avancer le temps t. En unités réduites, le nombre d’onde moyen k₀ fixe la vitesse de groupe. Sa densité s’étale même dans le vide, car ses composantes de différentes impulsions ont des vitesses différentes.'
+          : 'Advance time t. In these units, the mean wave number k₀ sets the group velocity. Even in free space the packet spreads because its momentum components travel at different speeds.'
       }
       limits={
         fr
@@ -124,8 +124,8 @@ export function Slits({ fr }: Props) {
       }
       explain={
         fr
-          ? 'Écartez les fentes pour rapprocher les franges. La largeur de chaque fente fixe l’enveloppe de diffraction, en pointillés dorés.'
-          : 'Move the slits further apart to bring the fringes closer together. Each slit’s width controls the diffraction envelope, shown as a dashed gold line.'
+          ? 'À longueur d’onde λ fixée, écartez les fentes pour rapprocher les franges. La largeur de chaque fente fixe l’enveloppe de diffraction, en pointillés dorés.'
+          : 'At fixed wavelength λ, move the slits further apart to bring the fringes closer together. Each slit’s width controls the diffraction envelope, shown as a dashed gold line.'
       }
       limits={
         fr

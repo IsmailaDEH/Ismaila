@@ -12,6 +12,7 @@ import { languageFromSearch, type Language } from './locales'
 
 function App() {
   const [lang, setLang] = useState(() => languageFromSearch(location.search))
+  const [project, setProject] = useState('cat')
   const fr = lang === 'fr'
   useEffect(() => {
     document.documentElement.lang = lang
@@ -30,9 +31,9 @@ function App() {
     <>
       <Header lang={lang} switchLang={switchLang} />
       <main id="content">
-        <Hero fr={fr} />
+        <Hero fr={fr} openCat={() => setProject('cat')} />
         <Research fr={fr} />
-        <Projects fr={fr} />
+        <Projects fr={fr} active={project} set={setProject} />
         <Profile fr={fr} />
         <Lab fr={fr} />
       </main>

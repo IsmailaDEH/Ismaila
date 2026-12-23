@@ -72,7 +72,7 @@ export function Ising({ fr }: Props) {
     >
       <Slider
         fr={fr}
-        name="kBT / J"
+        name="kʙT / J"
         min={0.25}
         max={5}
         step={0.05}

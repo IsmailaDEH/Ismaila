@@ -61,7 +61,7 @@ export function Header({
     return () => document.removeEventListener('keydown', close)
   }, [open])
   return (
-    <header id="top">
+    <header>
       <a className="skip" href="#content">
         {fr ? 'Aller au contenu' : 'Skip to content'}
       </a>
@@ -69,7 +69,7 @@ export function Header({
         <a
           className="brand"
           href="#top"
-          aria-label={fr ? 'Accueil, Ismaila Amadou DEH' : 'Home, Ismaila Amadou DEH'}
+          aria-label={fr ? 'IAD · Accueil, Ismaila Amadou DEH' : 'IAD · Home, Ismaila Amadou DEH'}
           onClick={() => setOpen(false)}
         >
           <img width="46" height="46" src="./iad.svg" alt="" />
@@ -81,7 +81,7 @@ export function Header({
               <button
                 key={l}
                 lang={l}
-                aria-label={l === 'en' ? 'English' : 'Français'}
+                aria-label={l === 'en' ? 'EN · English' : 'FR · Français'}
                 aria-pressed={lang === l}
                 onClick={() => switchLang(l)}
               >
@@ -127,7 +127,7 @@ export function Header({
     </header>
   )
 }
-export function Hero({ fr }: { fr: boolean }) {
+export function Hero({ fr, openCat }: { fr: boolean; openCat: () => void }) {
   return (
     <section className="hero wrap" aria-labelledby="name">
       <div>
@@ -158,7 +158,7 @@ export function Hero({ fr }: { fr: boolean }) {
           </a>
         </div>
       </div>
-      <a href="#cat" className="wigner">
+      <a href="#cat" className="wigner" onClick={openCat}>
         <img
           src="./wigner.webp"
           srcSet="./wigner-small.webp 900w, ./wigner.webp 1750w"

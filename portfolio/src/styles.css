@@ -154,7 +154,6 @@ nav,
   border-left: 1px solid var(--line);
 }
 .menu {
-  margin-right: -9px;
   color: var(--ink);
 }
 nav {
@@ -681,5 +680,58 @@ footer .cv {
   }
   .model-selector button span {
     display: none;
+  }
+}
+#lab {
+  position: relative;
+}
+.lab-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+@media (min-height: 600px) {
+  :root {
+    scroll-padding-top: 84px;
+  }
+  header {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    background: var(--paper);
+  }
+  .header {
+    position: relative;
+  }
+  @media (max-width: 989px) {
+    nav.expanded {
+      position: absolute;
+      top: 100%;
+      background: var(--paper);
+      box-shadow: 0 12px 12px -14px #334c64;
+      padding: 10px 0 20px;
+    }
+  }
+  @media (min-width: 990px) {
+    :root {
+      scroll-padding-top: 104px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project,
+  .experiment,
+  .expanded {
+    animation: appear 0.24s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }

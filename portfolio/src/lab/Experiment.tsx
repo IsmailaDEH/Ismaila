@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, memo, useEffect, useRef, useState } from 'react'
 import { renderToString } from 'katex'
 import 'katex/dist/katex.min.css'
 
@@ -13,6 +13,16 @@ type Data = Props & {
   reset: () => void
 }
 
+const Equation = memo(function Equation({ source }: { source: string }) {
+  return (
+    <div
+      className="equation"
+      dangerouslySetInnerHTML={{
+        __html: renderToString(source, { displayMode: true, fleqn: true }),
+      }}
+    />
+  )
+})
 export function Experiment({
   fr,
   title,
@@ -43,13 +53,7 @@ export function Experiment({
         <div>
           <h4>{fr ? 'Le modèle' : 'The model'}</h4>
           {equations.map((eq) => (
-            <div
-              key={eq}
-              className="equation"
-              dangerouslySetInnerHTML={{
-                __html: renderToString(eq, { displayMode: true, fleqn: true }),
-              }}
-            />
+            <Equation key={eq} source={eq} />
           ))}
         </div>
         <div>

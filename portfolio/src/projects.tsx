@@ -158,19 +158,23 @@ function Pendulum({ fr }: { fr: boolean }) {
   )
 }
 const folder = github + '/Ismaila/tree/main/projets/'
-export function Projects({ fr }: { fr: boolean }) {
-  const [active, set] = useState('cat')
-  useEffect(() => {
-    function openCat() {
-      if (location.hash === '#cat') set('cat')
+export function Projects({
+  fr,
+  active,
+  set,
+}: {
+  fr: boolean
+  active: string
+  set: (id: string) => void
+}) {
+  function toggle(id: string) {
+    if (active === id) {
+      set('')
+      return
     }
-    window.addEventListener('hashchange', openCat)
-    document.querySelector('.wigner')?.addEventListener('click', openCat)
-    return () => {
-      window.removeEventListener('hashchange', openCat)
-      document.querySelector('.wigner')?.removeEventListener('click', openCat)
-    }
-  }, [])
+    set(id)
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' }))
+  }
   const items = [
     {
       id: 'cat',
@@ -252,7 +256,7 @@ export function Projects({ fr }: { fr: boolean }) {
               className="project-title"
               aria-expanded={active === item.id}
               aria-controls={'body-' + item.id}
-              onClick={() => set(active === item.id ? '' : item.id)}
+              onClick={() => toggle(item.id)}
             >
               <span className="label">0{i + 1}</span>
               {item.title}

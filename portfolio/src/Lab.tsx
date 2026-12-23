@@ -44,9 +44,16 @@ export function Lab({ fr }: { fr: boolean }) {
       window.removeEventListener('hashchange', followHash)
     }
   }, [])
-  const loading = <p role="status">{fr ? 'Chargement du laboratoire…' : 'Loading laboratory…'}</p>
+  const loading = (
+    <p role="status" style={{ minHeight: '46rem' }}>
+      {fr ? 'Chargement du laboratoire…' : 'Loading laboratory…'}
+    </p>
+  )
   return (
     <section ref={section} id="lab" className="wrap band">
+      {Object.keys(names).map((id) => (
+        <span key={id} id={'lab-' + id} className="lab-anchor" />
+      ))}
       <p className="label">{fr ? 'Physique interactive' : 'Interactive physics'}</p>
       <h2>Quantum Lab</h2>
       <p>

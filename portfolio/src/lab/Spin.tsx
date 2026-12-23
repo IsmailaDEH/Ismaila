@@ -95,7 +95,7 @@ function project(x: number, y: number, z: number) {
 }
 export function Bloch({ fr }: Props) {
   const [theta, setT] = useState(60),
-    [phi, setP] = useState(30)
+    [phi, setP] = useState(135)
   const { x, y, z, p0, p1 } = qubit(theta, phi)
   const [u, v] = project(x, y, z),
     [i, j] = project(x, y, 0)
@@ -121,7 +121,7 @@ export function Bloch({ fr }: Props) {
       ]}
       reset={() => {
         setT(60)
-        setP(30)
+        setP(135)
       }}
       figure={
         <>
