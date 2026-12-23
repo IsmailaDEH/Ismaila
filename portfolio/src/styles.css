@@ -635,3 +635,51 @@ footer .cv {
     padding-bottom: 0;
   }
 }
+#lab {
+  border-top: 1px solid var(--line);
+}
+#lab > p:not(.label) {
+  font-size: clamp(1.05rem, 1.43vw, 1.25rem);
+  max-width: 72ch;
+  margin-top: 1rem;
+}
+.model-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(1.1rem, 3.8vw, 4.7rem);
+  margin-block: 2rem 2.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.model-selector button {
+  font-weight: 550;
+  font-size: clamp(0.94rem, 1.25vw, 1.1rem);
+  min-height: 48px;
+  padding-block: 0.85rem;
+  border-bottom: 3px solid transparent;
+  color: var(--body);
+}
+.model-selector button[aria-pressed='true'],
+.model-selector button:hover {
+  border-color: var(--ochre);
+  color: var(--ink);
+}
+.model-selector button[aria-pressed='true'] {
+  font-weight: 700;
+}
+.model-selector button span {
+  font-size: 0.87em;
+  margin-right: 0.5rem;
+}
+@media (max-width: 600px) {
+  .model-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 0.6rem;
+  }
+  .model-selector button {
+    text-align: left;
+  }
+  .model-selector button span {
+    display: none;
+  }
+}

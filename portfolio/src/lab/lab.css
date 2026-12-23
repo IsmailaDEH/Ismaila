@@ -1,0 +1,185 @@
+.experiment h3 {
+  font-size: clamp(2rem, 3.08vw, 2.77rem);
+}
+.experiment > p {
+  margin-top: 1.15rem;
+  max-width: 88ch !important;
+}
+.bench,
+.notes {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+.display {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 1.35rem;
+  min-width: 0;
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(1rem, 2.5vw, 2.25rem);
+}
+.display .label {
+  color: var(--body);
+}
+.graph {
+  width: 100%;
+  max-height: 355px;
+}
+.graph text {
+  fill: currentColor;
+  stroke: none;
+  font: 500 19px var(--mono);
+}
+.graph.sphere text {
+  font: 500 20px var(--mono);
+}
+.grid-spin {
+  width: 100%;
+  max-width: 316px;
+  align-self: center;
+}
+.legend,
+.toolbar,
+.pairs,
+.vector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.legend,
+.pairs,
+.vector {
+  font: 500 clamp(0.74rem, 1.1vw, 0.94rem)/1.5 var(--mono);
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend span:nth-child(-n + 2)::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+}
+.legend span:nth-child(2)::before {
+  background: #eed8aa;
+  border: 1px solid var(--gold);
+}
+.pairs,
+.vector {
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.vector {
+  justify-content: center;
+  text-align: center;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.pairs span:nth-child(even) {
+  text-align: right;
+}
+.toolbar {
+  margin-bottom: 1.2rem;
+}
+.reset {
+  min-height: 44px;
+  font-weight: 600;
+}
+.controls .slider {
+  font-size: 1.15rem;
+  min-height: 54px;
+}
+.controls .slider label {
+  min-width: 1.4rem;
+}
+.controls .slider span {
+  min-width: 4rem;
+  font-size: 1rem;
+}
+.controls .actions,
+.controls > .button {
+  margin-top: 1.3rem;
+}
+.controls .button {
+  min-height: 46px;
+}
+.presets {
+  gap: 0.65rem;
+}
+.presets .button {
+  padding-inline: 1rem;
+}
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 1.7rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.7rem;
+  color: var(--body);
+}
+.result strong {
+  color: var(--ink);
+  font: 400 clamp(2rem, 3vw, 2.8rem) var(--serif);
+  letter-spacing: -0.03em;
+}
+.result strong + span {
+  color: var(--gold);
+}
+.notes {
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+}
+.notes > div,
+.controls {
+  min-width: 0;
+}
+.notes h4 {
+  font: 400 clamp(1.7rem, 2.3vw, 2.1rem) var(--serif);
+  margin: 0 0 1.15rem;
+  letter-spacing: -0.03em;
+}
+.equation {
+  font-size: clamp(0.92rem, 1.45vw, 1.26rem);
+  overflow: auto;
+}
+.equation .katex-display {
+  margin: 0.35em 0;
+  padding: 0;
+}
+.equation .katex-display.fleqn > .katex {
+  padding: 0;
+}
+@media (min-width: 850px) {
+  .bench,
+  .notes {
+    grid-template-columns: 1.57fr 1fr;
+    gap: 5%;
+    margin-top: 2.6rem;
+  }
+  .notes {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+@media (max-width: 450px) {
+  .pairs {
+    grid-template-columns: 1fr;
+  }
+  .pairs span:nth-child(even) {
+    text-align: left;
+  }
+  .graph text {
+    font-size: 21px;
+  }
+}

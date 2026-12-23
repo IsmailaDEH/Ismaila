@@ -1,3 +1,4 @@
+import { Lab } from './Lab'
 import { Research, Profile, Contact } from './profile'
 import { Projects } from './projects'
 import { StrictMode, useState, useEffect } from 'react'
@@ -33,6 +34,7 @@ function App() {
         <Research fr={fr} />
         <Projects fr={fr} />
         <Profile fr={fr} />
+        <Lab fr={fr} />
       </main>
       <Contact fr={fr} />
     </>
