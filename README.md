@@ -1,3 +1,5 @@
+**[Portfolio M2 bilingue et Quantum Lab](portfolio/README.md)** · Installation, vérifications et déploiement manuel sur GitHub Pages.
+
 <div align="center">
 
 # Ismaila AMADOU DEH · Simulation numérique, physique quantique & ions piégés

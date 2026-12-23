@@ -1,0 +1,56 @@
+name: Portfolio M2
+
+on:
+  pull_request:
+    paths:
+      - "portfolio/**"
+      - ".github/workflows/portfolio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: portfolio/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Check static files
+        run: |
+          for file in index.html cv-en.pdf cv-fr.pdf pendulum.json social.png wigner.webp wigner-small.webp; do
+            test -s "dist/$file"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: portfolio/dist
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified build
+        id: deployment
+        uses: actions/deploy-pages@v4
